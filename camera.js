@@ -25,6 +25,9 @@ const connectionBadge = document.querySelector("#connectionBadge");
 const qrCodeElement = document.querySelector("#qrCode");
 const roomCodeElement = document.querySelector("#roomCode");
 const joinHint = document.querySelector("#joinHint");
+const forceTurnToggle = document.querySelector("#forceTurnToggle");
+const forceTurnRow = document.querySelector("#forceTurnRow");
+const connectionPath = document.querySelector("#connectionPath");
 
 let mediaStream = null;
 let facingMode = "environment";
@@ -40,6 +43,8 @@ let controllerId = null;
 let controllerUrl = null;
 let remoteDescriptionReady = false;
 let pendingIceCandidates = [];
+let forceRelay = false;
+let activeIceConfig = null;
 
 function isConfigured() {
   return cfg?.SUPABASE_URL && cfg?.SUPABASE_PUBLISHABLE_KEY &&
@@ -175,6 +180,8 @@ async function broadcast(event, payload) {
   await signalChannel.send({ type: "broadcast", event, payload });
 }
 async function createRoom() {
+  forceRelay = Boolean(cfg.ENABLE_FORCE_TURN_TEST && forceTurnToggle?.checked);
+  connectionPath.textContent = forceRelay ? "等待 TURN 中繼" : "等待連線";
   if (!isConfigured()) {
     setRoomState("請先在 config.js 填入 Supabase URL 與 Publishable／anon key。", "設定不足", "badge-error");
     return;
@@ -203,6 +210,7 @@ function showRoom() {
   controllerUrl = new URL(getControllerBaseUrl());
   controllerUrl.searchParams.set("room", roomId);
   controllerUrl.searchParams.set("token", roomToken);
+  controllerUrl.searchParams.set("relay", forceRelay ? "1" : "0");
   qrCodeElement.replaceChildren();
   new QRCode(qrCodeElement, { text: controllerUrl.href, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
   roomCodeElement.textContent = roomId;
@@ -228,7 +236,9 @@ async function startPeerConnection() {
   cleanupPeerConnection();
   remoteDescriptionReady = false;
   pendingIceCandidates = [];
-  peerConnection = new RTCPeerConnection({ iceServers: cfg.ICE_SERVERS });
+  activeIceConfig = await window.P115WebRTC.getIceConfiguration({ roomId, token: roomToken, role: "camera", forceRelay });
+  peerConnection = new RTCPeerConnection({ iceServers: activeIceConfig.iceServers, iceTransportPolicy: activeIceConfig.iceTransportPolicy });
+  if (activeIceConfig.warning) joinHint.textContent = `TURN 取得失敗，暫以 STUN 測試：${activeIceConfig.warning}`;
   peerConnection.onicecandidate = (event) => {
     if (event.candidate) broadcast("ice-candidate", { target: controllerId, from: "camera", candidate: event.candidate.toJSON() });
   };
@@ -288,6 +298,15 @@ function handleControllerLeft(message) {
   joinHint.textContent = "控制手機已離開，可重新掃描加入。";
   setRoomState("房間仍開啟，等待 B 手機加入。", "等待掃描", "badge-waiting");
 }
+async function updateConnectionPath() {
+  try {
+    const result = await window.P115WebRTC.describeSelectedConnection(peerConnection);
+    connectionPath.textContent = result.label;
+    sendControl({ type: "connection-path", label: result.label, kind: result.kind });
+  } catch (error) {
+    connectionPath.textContent = "已連線（偵測失敗）";
+  }
+}
 function cleanupPeerConnection() {
   try { controlChannel?.close(); } catch {}
   try { peerConnection?.close(); } catch {}
@@ -311,6 +330,7 @@ async function closeRoom() {
   roomActivePanel.classList.add("hidden");
   roomIdlePanel.classList.remove("hidden");
   setRoomState("尚未建立房間", "未連線", "badge-idle");
+  connectionPath.textContent = "尚未建立";
   updateControls(Boolean(mediaStream));
 }
 async function copyControllerLink() {
@@ -330,6 +350,8 @@ captureButton.addEventListener("click", async () => { try { await capturePhoto("
 discardButton.addEventListener("click", discardPhoto);
 createRoomButton.addEventListener("click", createRoom);
 closeRoomButton.addEventListener("click", closeRoom);
+if (forceTurnRow) forceTurnRow.classList.toggle("hidden", !cfg.ENABLE_FORCE_TURN_TEST);
+
 copyLinkButton.addEventListener("click", copyControllerLink);
 
 if (!isConfigured()) setRoomState("請先編輯 config.js，填入 Supabase 專案資訊。", "待設定", "badge-error");

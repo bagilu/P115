@@ -8,11 +8,13 @@ const captureResult = document.querySelector("#captureResult");
 const controllerRoomCode = document.querySelector("#controllerRoomCode");
 const remotePhotoCount = document.querySelector("#remotePhotoCount");
 const disconnectButton = document.querySelector("#disconnectButton");
+const controllerConnectionPath = document.querySelector("#controllerConnectionPath");
 
 const params = new URLSearchParams(location.search);
 const roomId = params.get("room")?.toUpperCase() || "";
 const roomToken = params.get("token") || "";
 const controllerId = crypto.randomUUID?.() || randomHex(16);
+const forceRelay = params.get("relay") === "1";
 let supabaseClient = null;
 let signalChannel = null;
 let peerConnection = null;
@@ -20,6 +22,7 @@ let controlChannel = null;
 let remoteDescriptionReady = false;
 let pendingIceCandidates = [];
 let capturePending = false;
+let activeIceConfig = null;
 
 function randomHex(bytes) {
   const values = new Uint8Array(bytes);
@@ -85,7 +88,9 @@ async function handleOffer(message) {
   cleanupPeerConnection();
   remoteDescriptionReady = false;
   pendingIceCandidates = [];
-  peerConnection = new RTCPeerConnection({ iceServers: cfg.ICE_SERVERS });
+  activeIceConfig = await window.P115WebRTC.getIceConfiguration({ roomId, token: roomToken, role: "controller", forceRelay });
+  peerConnection = new RTCPeerConnection({ iceServers: activeIceConfig.iceServers, iceTransportPolicy: activeIceConfig.iceTransportPolicy });
+  if (activeIceConfig.warning) setCaptureMessage(`TURN 取得失敗，暫以 STUN 測試：${activeIceConfig.warning}`);
   peerConnection.onicecandidate = (event) => {
     if (event.candidate) broadcast("ice-candidate", { target: roomId, from: "controller", candidate: event.candidate.toJSON() });
   };
@@ -95,7 +100,10 @@ async function handleOffer(message) {
   };
   peerConnection.onconnectionstatechange = () => {
     const state = peerConnection?.connectionState;
-    if (state === "connected") setState("遠端快門已連線。", "已連線", "badge-connected");
+    if (state === "connected") {
+      setState("遠端快門已連線。", "已連線", "badge-connected");
+      updateConnectionPath();
+    }
     else if (["failed", "disconnected"].includes(state)) {
       setState("WebRTC 連線中斷。", "中斷", "badge-error");
       remoteShutterButton.disabled = true;
@@ -119,6 +127,8 @@ function configureControlChannel(channel) {
     try { msg = JSON.parse(event.data); } catch { return; }
     if (msg.type === "camera-ready") {
       remotePhotoCount.textContent = String(msg.photoCount || 0);
+    } else if (msg.type === "connection-path") {
+      controllerConnectionPath.textContent = msg.label || "已連線";
     } else if (msg.type === "capture-result") {
       capturePending = false;
       remoteShutterButton.disabled = false;
@@ -160,6 +170,14 @@ function handleRoomClosed() {
   setState("A 已結束控制房間。", "房間關閉", "badge-error");
   setCaptureMessage("拍攝房間已結束");
   cleanupPeerConnection();
+}
+async function updateConnectionPath() {
+  try {
+    const result = await window.P115WebRTC.describeSelectedConnection(peerConnection);
+    controllerConnectionPath.textContent = result.label;
+  } catch {
+    controllerConnectionPath.textContent = "已連線（偵測失敗）";
+  }
 }
 function cleanupPeerConnection() {
   try { controlChannel?.close(); } catch {}

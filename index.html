@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.02 拍攝端</title>
+  <title>P115 遠拍助手 RemoteShot — V0.03 拍攝端</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
       <p class="eyebrow">P115</p>
       <h1>遠拍助手 <span>RemoteShot</span></h1>
       <p class="subtitle">跨網路雙手機遠端拍攝系統</p>
-      <p class="version">V0.02｜A 拍攝端＋遠端快門</p>
+      <p class="version">V0.03｜A 拍攝端＋遠端快門</p>
     </header>
 
     <section class="connection-card" aria-labelledby="connection-title">
@@ -26,7 +26,8 @@
       </div>
 
       <div id="roomIdlePanel">
-        <p class="explanation">先啟動相機，再建立房間。B 手機掃描 QR Code 後，即可用瀏覽器按下遠端快門。</p>
+        <p class="explanation">先啟動相機，再建立房間。系統會由 Supabase Edge Function 安全取得 Metered TURN 設定。</p>
+        <label class="toggle-row" id="forceTurnRow"><input id="forceTurnToggle" type="checkbox"><span>強制 TURN 測試（僅供驗證）</span></label>
         <button id="createRoomButton" class="button button-primary button-wide" type="button" disabled>建立控制房間</button>
       </div>
 
@@ -37,6 +38,7 @@
             <p class="detail-label">房間代碼</p>
             <p id="roomCode" class="room-code">—</p>
             <p id="joinHint" class="small-note">等待控制手機掃描……</p>
+            <p class="connection-path">連線路徑：<strong id="connectionPath">尚未建立</strong></p>
             <button id="copyLinkButton" class="button button-secondary" type="button">複製控制網址</button>
           </div>
         </div>
@@ -81,7 +83,7 @@
         <a id="downloadLink" class="button button-primary" download>下載 JPG</a>
         <button id="discardButton" class="button button-secondary" type="button">清除照片</button>
       </div>
-      <p class="save-note">照片只保留在 A 手機；V0.02 不會把影像傳給 B，也不會上傳至 Supabase。</p>
+      <p class="save-note">照片只保留在 A 手機；V0.03 不會把影像傳給 B，也不會上傳至 Supabase。</p>
     </section>
 
     <canvas id="captureCanvas" hidden></canvas>
@@ -92,6 +94,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="config.js"></script>
+  <script src="webrtc-utils.js"></script>
   <script src="camera.js" defer></script>
 </body>
 </html>

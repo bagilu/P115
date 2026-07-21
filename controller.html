@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.02 控制端</title>
+  <title>P115 遠拍助手 RemoteShot — V0.03 控制端</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
       <p class="eyebrow">P115</p>
       <h1>遠拍助手 <span>RemoteShot</span></h1>
       <p class="subtitle">控制端</p>
-      <p class="version">V0.02｜只傳控制訊息，不傳影像</p>
+      <p class="version">V0.03｜只傳控制訊息，不傳影像</p>
     </header>
 
     <section class="controller-card" aria-labelledby="controller-title">
@@ -40,6 +40,7 @@
       <div class="connection-details">
         <div><span>房間</span><strong id="controllerRoomCode">—</strong></div>
         <div><span>拍攝張數</span><strong id="remotePhotoCount">0</strong></div>
+        <div><span>連線路徑</span><strong id="controllerConnectionPath">建立中</strong></div>
       </div>
 
       <button id="disconnectButton" class="button button-secondary button-wide" type="button" disabled>中斷連線</button>
@@ -50,6 +51,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="webrtc-utils.js"></script>
   <script src="controller.js" defer></script>
 </body>
 </html>

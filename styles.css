@@ -99,3 +99,9 @@ footer p { margin-bottom: 0; }
 @media (orientation: landscape) and (max-height: 560px) { .app-shell { width: min(100%, 1000px); } .viewfinder { aspect-ratio: 16 / 9; min-height: 220px; } }
 @media (max-width: 520px) { .qr-layout { grid-template-columns: 1fr; } .qr-code { width: min(100%, 220px); margin: 0 auto; } }
 @media (max-width: 480px) { .controls { gap: 8px; } .button { padding-inline: 10px; font-size: .9rem; } .shutter-button { width: 68px; height: 68px; } }
+
+.toggle-row { display:flex; align-items:center; gap:10px; margin:12px 0 16px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#f9fafb; cursor:pointer; }
+.toggle-row input { width:20px; height:20px; }
+.connection-path { margin:10px 0 0; color:var(--muted); font-size:.86rem; }
+.connection-path strong { color:var(--text); }
+.connection-details { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
