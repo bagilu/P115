@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>P115 遠拍助手 RemoteShot — V0.01</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <p class="eyebrow">P115</p>
+      <h1>遠拍助手 <span>RemoteShot</span></h1>
+      <p class="subtitle">跨網路雙手機遠端拍攝系統</p>
+      <p class="version">V0.01｜A 端本機相機測試</p>
+    </header>
+
+    <section class="camera-card" aria-labelledby="camera-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="camera-title">拍攝畫面</h2>
+          <p id="statusText" class="status" role="status" aria-live="polite">尚未啟動相機</p>
+        </div>
+        <button id="switchCameraButton" class="button button-secondary" type="button" disabled>
+          切換鏡頭
+        </button>
+      </div>
+
+      <div class="viewfinder" id="viewfinder">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <div id="cameraPlaceholder" class="camera-placeholder">
+          <span class="camera-icon" aria-hidden="true">◎</span>
+          <p>按下「啟動相機」並允許相機權限</p>
+        </div>
+        <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
+      </div>
+
+      <div class="controls">
+        <button id="startCameraButton" class="button button-primary" type="button">
+          啟動相機
+        </button>
+        <button id="captureButton" class="shutter-button" type="button" aria-label="拍照" disabled>
+          <span></span>
+        </button>
+        <button id="stopCameraButton" class="button button-secondary" type="button" disabled>
+          關閉相機
+        </button>
+      </div>
+    </section>
+
+    <section id="photoSection" class="photo-card hidden" aria-labelledby="photo-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="photo-title">最近拍攝</h2>
+          <p id="photoInfo" class="status"></p>
+        </div>
+      </div>
+      <img id="capturedPhoto" alt="最近拍攝的照片預覽">
+      <div class="photo-actions">
+        <a id="downloadLink" class="button button-primary" download>下載 JPG</a>
+        <button id="discardButton" class="button button-secondary" type="button">清除照片</button>
+      </div>
+      <p class="save-note">部分手機瀏覽器會先開啟照片預覽；可再長按圖片或使用系統分享選單儲存。</p>
+    </section>
+
+    <canvas id="captureCanvas" hidden></canvas>
+
+    <footer>
+      <p>P115 RemoteShot｜SBI Lab</p>
+    </footer>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
