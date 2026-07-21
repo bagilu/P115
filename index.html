@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.01</title>
+  <title>P115 遠拍助手 RemoteShot — V0.02 拍攝端</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,8 +13,36 @@
       <p class="eyebrow">P115</p>
       <h1>遠拍助手 <span>RemoteShot</span></h1>
       <p class="subtitle">跨網路雙手機遠端拍攝系統</p>
-      <p class="version">V0.01｜A 端本機相機測試</p>
+      <p class="version">V0.02｜A 拍攝端＋遠端快門</p>
     </header>
+
+    <section class="connection-card" aria-labelledby="connection-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="connection-title">遠端控制房間</h2>
+          <p id="roomStatus" class="status" role="status" aria-live="polite">尚未建立房間</p>
+        </div>
+        <span id="connectionBadge" class="badge badge-idle">未連線</span>
+      </div>
+
+      <div id="roomIdlePanel">
+        <p class="explanation">先啟動相機，再建立房間。B 手機掃描 QR Code 後，即可用瀏覽器按下遠端快門。</p>
+        <button id="createRoomButton" class="button button-primary button-wide" type="button" disabled>建立控制房間</button>
+      </div>
+
+      <div id="roomActivePanel" class="hidden">
+        <div class="qr-layout">
+          <div id="qrCode" class="qr-code" aria-label="控制端配對 QR Code"></div>
+          <div class="room-details">
+            <p class="detail-label">房間代碼</p>
+            <p id="roomCode" class="room-code">—</p>
+            <p id="joinHint" class="small-note">等待控制手機掃描……</p>
+            <button id="copyLinkButton" class="button button-secondary" type="button">複製控制網址</button>
+          </div>
+        </div>
+        <button id="closeRoomButton" class="button button-danger button-wide" type="button">結束控制房間</button>
+      </div>
+    </section>
 
     <section class="camera-card" aria-labelledby="camera-title">
       <div class="section-heading">
@@ -22,9 +50,7 @@
           <h2 id="camera-title">拍攝畫面</h2>
           <p id="statusText" class="status" role="status" aria-live="polite">尚未啟動相機</p>
         </div>
-        <button id="switchCameraButton" class="button button-secondary" type="button" disabled>
-          切換鏡頭
-        </button>
+        <button id="switchCameraButton" class="button button-secondary" type="button" disabled>切換鏡頭</button>
       </div>
 
       <div class="viewfinder" id="viewfinder">
@@ -37,15 +63,9 @@
       </div>
 
       <div class="controls">
-        <button id="startCameraButton" class="button button-primary" type="button">
-          啟動相機
-        </button>
-        <button id="captureButton" class="shutter-button" type="button" aria-label="拍照" disabled>
-          <span></span>
-        </button>
-        <button id="stopCameraButton" class="button button-secondary" type="button" disabled>
-          關閉相機
-        </button>
+        <button id="startCameraButton" class="button button-primary" type="button">啟動相機</button>
+        <button id="captureButton" class="shutter-button" type="button" aria-label="拍照" disabled><span></span></button>
+        <button id="stopCameraButton" class="button button-secondary" type="button" disabled>關閉相機</button>
       </div>
     </section>
 
@@ -61,16 +81,17 @@
         <a id="downloadLink" class="button button-primary" download>下載 JPG</a>
         <button id="discardButton" class="button button-secondary" type="button">清除照片</button>
       </div>
-      <p class="save-note">部分手機瀏覽器會先開啟照片預覽；可再長按圖片或使用系統分享選單儲存。</p>
+      <p class="save-note">照片只保留在 A 手機；V0.02 不會把影像傳給 B，也不會上傳至 Supabase。</p>
     </section>
 
     <canvas id="captureCanvas" hidden></canvas>
 
-    <footer>
-      <p>P115 RemoteShot｜SBI Lab</p>
-    </footer>
+    <footer><p>P115 RemoteShot｜SBI Lab</p></footer>
   </main>
 
-  <script src="app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="config.js"></script>
+  <script src="camera.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>P115 遠拍助手 RemoteShot — V0.02 控制端</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell controller-shell">
+    <header class="app-header">
+      <p class="eyebrow">P115</p>
+      <h1>遠拍助手 <span>RemoteShot</span></h1>
+      <p class="subtitle">控制端</p>
+      <p class="version">V0.02｜只傳控制訊息，不傳影像</p>
+    </header>
+
+    <section class="controller-card" aria-labelledby="controller-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="controller-title">遠端快門</h2>
+          <p id="controllerStatus" class="status" role="status" aria-live="polite">正在讀取配對資訊……</p>
+        </div>
+        <span id="controllerBadge" class="badge badge-idle">未連線</span>
+      </div>
+
+      <div class="controller-main">
+        <div class="camera-absent-panel">
+          <span class="control-icon" aria-hidden="true">◎</span>
+          <p>本版本預設不傳送 A 手機畫面，以節省網路流量。</p>
+        </div>
+
+        <button id="remoteShutterButton" class="remote-shutter" type="button" disabled aria-label="遠端拍照">
+          <span></span>
+        </button>
+        <p id="captureResult" class="capture-result">等待與拍攝機建立連線</p>
+      </div>
+
+      <div class="connection-details">
+        <div><span>房間</span><strong id="controllerRoomCode">—</strong></div>
+        <div><span>拍攝張數</span><strong id="remotePhotoCount">0</strong></div>
+      </div>
+
+      <button id="disconnectButton" class="button button-secondary button-wide" type="button" disabled>中斷連線</button>
+    </section>
+
+    <footer><p>P115 RemoteShot｜SBI Lab</p></footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="controller.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+"use strict";
+
+const cfg = window.P115_CONFIG;
+const controllerStatus = document.querySelector("#controllerStatus");
+const controllerBadge = document.querySelector("#controllerBadge");
+const remoteShutterButton = document.querySelector("#remoteShutterButton");
+const captureResult = document.querySelector("#captureResult");
+const controllerRoomCode = document.querySelector("#controllerRoomCode");
+const remotePhotoCount = document.querySelector("#remotePhotoCount");
+const disconnectButton = document.querySelector("#disconnectButton");
+
+const params = new URLSearchParams(location.search);
+const roomId = params.get("room")?.toUpperCase() || "";
+const roomToken = params.get("token") || "";
+const controllerId = crypto.randomUUID?.() || randomHex(16);
+let supabaseClient = null;
+let signalChannel = null;
+let peerConnection = null;
+let controlChannel = null;
+let remoteDescriptionReady = false;
+let pendingIceCandidates = [];
+let capturePending = false;
+
+function randomHex(bytes) {
+  const values = new Uint8Array(bytes);
+  crypto.getRandomValues(values);
+  return Array.from(values, (v) => v.toString(16).padStart(2, "0")).join("");
+}
+function isConfigured() {
+  return cfg?.SUPABASE_URL && cfg?.SUPABASE_PUBLISHABLE_KEY && !cfg.SUPABASE_URL.includes("YOUR_") && !cfg.SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
+}
+function setState(message, badgeText, badgeClass) {
+  controllerStatus.textContent = message;
+  controllerBadge.textContent = badgeText;
+  controllerBadge.className = `badge ${badgeClass}`;
+}
+function setCaptureMessage(message, kind = "normal") {
+  captureResult.textContent = message;
+  captureResult.className = "capture-result";
+  if (["success", "error"].includes(kind)) captureResult.classList.add(kind);
+}
+async function broadcast(event, payload) {
+  if (!signalChannel) return;
+  await signalChannel.send({ type: "broadcast", event, payload });
+}
+async function connect() {
+  controllerRoomCode.textContent = roomId || "無效";
+  if (!roomId || !roomToken) {
+    setState("QR Code 缺少房間或配對資訊。", "無效連結", "badge-error");
+    return;
+  }
+  if (!isConfigured()) {
+    setState("網站尚未設定 Supabase。", "設定不足", "badge-error");
+    return;
+  }
+  supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY);
+  signalChannel = supabaseClient.channel(`p115:${roomId}`, { config: { broadcast: { self: false } } });
+  signalChannel
+    .on("broadcast", { event: "join-accepted" }, handleJoinAccepted)
+    .on("broadcast", { event: "join-rejected" }, handleJoinRejected)
+    .on("broadcast", { event: "offer" }, handleOffer)
+    .on("broadcast", { event: "ice-candidate" }, handleRemoteIceCandidate)
+    .on("broadcast", { event: "room-closed" }, handleRoomClosed)
+    .subscribe(async (status, error) => {
+      if (status === "SUBSCRIBED") {
+        setState("已找到房間，正在請求加入……", "加入中", "badge-waiting");
+        await broadcast("join-request", { token: roomToken, controllerId });
+      } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) {
+        setState(`Realtime 連線失敗${error?.message ? `：${error.message}` : ""}`, "錯誤", "badge-error");
+      }
+    });
+}
+function handleJoinAccepted(message) {
+  if (message.payload?.target !== controllerId) return;
+  setState("A 已接受配對，正在建立 WebRTC 連線。", "連線中", "badge-waiting");
+  disconnectButton.disabled = false;
+}
+function handleJoinRejected(message) {
+  if (message.payload?.target !== controllerId) return;
+  setState(message.payload.reason === "occupied" ? "此拍攝機已有其他控制手機連線。" : "配對遭拒。", "無法加入", "badge-error");
+}
+async function handleOffer(message) {
+  const payload = message.payload || {};
+  if (payload.target !== controllerId) return;
+  cleanupPeerConnection();
+  remoteDescriptionReady = false;
+  pendingIceCandidates = [];
+  peerConnection = new RTCPeerConnection({ iceServers: cfg.ICE_SERVERS });
+  peerConnection.onicecandidate = (event) => {
+    if (event.candidate) broadcast("ice-candidate", { target: roomId, from: "controller", candidate: event.candidate.toJSON() });
+  };
+  peerConnection.ondatachannel = (event) => {
+    controlChannel = event.channel;
+    configureControlChannel(controlChannel);
+  };
+  peerConnection.onconnectionstatechange = () => {
+    const state = peerConnection?.connectionState;
+    if (state === "connected") setState("遠端快門已連線。", "已連線", "badge-connected");
+    else if (["failed", "disconnected"].includes(state)) {
+      setState("WebRTC 連線中斷。", "中斷", "badge-error");
+      remoteShutterButton.disabled = true;
+    }
+  };
+  await peerConnection.setRemoteDescription(payload.description);
+  remoteDescriptionReady = true;
+  for (const candidate of pendingIceCandidates.splice(0)) await peerConnection.addIceCandidate(candidate);
+  const answer = await peerConnection.createAnswer();
+  await peerConnection.setLocalDescription(answer);
+  await broadcast("answer", { target: roomId, description: peerConnection.localDescription });
+}
+function configureControlChannel(channel) {
+  channel.onopen = () => {
+    remoteShutterButton.disabled = false;
+    setCaptureMessage("可以開始遠端拍攝");
+    setState("遠端快門已連線。", "已連線", "badge-connected");
+  };
+  channel.onmessage = (event) => {
+    let msg;
+    try { msg = JSON.parse(event.data); } catch { return; }
+    if (msg.type === "camera-ready") {
+      remotePhotoCount.textContent = String(msg.photoCount || 0);
+    } else if (msg.type === "capture-result") {
+      capturePending = false;
+      remoteShutterButton.disabled = false;
+      if (msg.success) {
+        remotePhotoCount.textContent = String(msg.photoCount);
+        setCaptureMessage(`拍攝成功｜第 ${msg.photoCount} 張｜${msg.width} × ${msg.height}`, "success");
+      } else {
+        setCaptureMessage(`拍攝失敗：${msg.message || "未知錯誤"}`, "error");
+      }
+    }
+  };
+  channel.onclose = () => {
+    remoteShutterButton.disabled = true;
+    setState("DataChannel 已關閉。", "中斷", "badge-error");
+  };
+}
+async function handleRemoteIceCandidate(message) {
+  const payload = message.payload || {};
+  if (payload.target !== controllerId || payload.from !== "camera") return;
+  const candidate = new RTCIceCandidate(payload.candidate);
+  if (peerConnection && remoteDescriptionReady) await peerConnection.addIceCandidate(candidate);
+  else pendingIceCandidates.push(candidate);
+}
+function sendCapture() {
+  if (capturePending || controlChannel?.readyState !== "open") return;
+  capturePending = true;
+  remoteShutterButton.disabled = true;
+  const requestId = crypto.randomUUID?.() || randomHex(12);
+  controlChannel.send(JSON.stringify({ type: "capture", requestId, requestedAt: Date.now() }));
+  setCaptureMessage("已送出快門指令，等待 A 拍攝……");
+  setTimeout(() => {
+    if (!capturePending) return;
+    capturePending = false;
+    remoteShutterButton.disabled = false;
+    setCaptureMessage("未收到拍攝結果，請確認 A 手機仍保持開啟。", "error");
+  }, 10000);
+}
+function handleRoomClosed() {
+  setState("A 已結束控制房間。", "房間關閉", "badge-error");
+  setCaptureMessage("拍攝房間已結束");
+  cleanupPeerConnection();
+}
+function cleanupPeerConnection() {
+  try { controlChannel?.close(); } catch {}
+  try { peerConnection?.close(); } catch {}
+  controlChannel = null;
+  peerConnection = null;
+  remoteDescriptionReady = false;
+  pendingIceCandidates = [];
+  remoteShutterButton.disabled = true;
+}
+async function disconnect() {
+  try { await broadcast("controller-left", { controllerId }); } catch {}
+  cleanupPeerConnection();
+  if (signalChannel && supabaseClient) await supabaseClient.removeChannel(signalChannel);
+  signalChannel = null;
+  disconnectButton.disabled = true;
+  setState("已中斷控制連線。", "已離線", "badge-idle");
+  setCaptureMessage("可關閉此頁面");
+}
+
+remoteShutterButton.addEventListener("click", sendCapture);
+disconnectButton.addEventListener("click", disconnect);
+window.addEventListener("pagehide", disconnect);
+connect();
