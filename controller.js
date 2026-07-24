@@ -13,7 +13,8 @@ const controllerConnectionPath = document.querySelector("#controllerConnectionPa
 const params = new URLSearchParams(location.search);
 const roomId = params.get("room")?.toUpperCase() || "";
 const roomToken = params.get("token") || "";
-const controllerId = crypto.randomUUID?.() || randomHex(16);
+const controllerId = sessionStorage.getItem(`P115-controller-${roomId}`) || crypto.randomUUID?.() || randomHex(16);
+sessionStorage.setItem(`P115-controller-${roomId}`, controllerId);
 const forceRelay = params.get("relay") === "1";
 let supabaseClient = null;
 let signalChannel = null;
@@ -23,6 +24,7 @@ let remoteDescriptionReady = false;
 let pendingIceCandidates = [];
 let capturePending = false;
 let activeIceConfig = null;
+let heartbeatTimer = null;
 
 function randomHex(bytes) {
   const values = new Uint8Array(bytes);
@@ -42,6 +44,13 @@ function setCaptureMessage(message, kind = "normal") {
   captureResult.className = "capture-result";
   if (["success", "error"].includes(kind)) captureResult.classList.add(kind);
 }
+async function callRoomApi(action, extra = {}) {
+  const response=await fetch(`${cfg.SUPABASE_URL}/functions/v1/${cfg.ROOM_FUNCTION_NAME}`,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.SUPABASE_PUBLISHABLE_KEY,"Authorization":`Bearer ${cfg.SUPABASE_PUBLISHABLE_KEY}`},body:JSON.stringify({action,roomId,token:roomToken,controllerId,...extra})});
+  const body=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(body.error||`房間服務回應 ${response.status}`);
+  return body;
+}
+function startHeartbeat(){clearInterval(heartbeatTimer);heartbeatTimer=setInterval(()=>callRoomApi("heartbeat").catch(console.warn),10000)}
 async function broadcast(event, payload) {
   if (!signalChannel) return;
   await signalChannel.send({ type: "broadcast", event, payload });
@@ -66,7 +75,8 @@ async function connect() {
     .on("broadcast", { event: "room-closed" }, handleRoomClosed)
     .subscribe(async (status, error) => {
       if (status === "SUBSCRIBED") {
-        setState("已找到房間，正在請求加入……", "加入中", "badge-waiting");
+        setState("正在驗證短效房間並取得控制權……", "加入中", "badge-waiting");
+        try { await callRoomApi("claim"); } catch(error) { setState(error.message==="occupied"?"此拍攝機已有其他控制手機連線。":`無法加入：${error.message}`,"無法加入","badge-error"); return; }
         await broadcast("join-request", { token: roomToken, controllerId });
       } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) {
         setState(`Realtime 連線失敗${error?.message ? `：${error.message}` : ""}`, "錯誤", "badge-error");
@@ -102,6 +112,7 @@ async function handleOffer(message) {
     const state = peerConnection?.connectionState;
     if (state === "connected") {
       setState("遠端快門已連線。", "已連線", "badge-connected");
+      startHeartbeat();
       updateConnectionPath();
     }
     else if (["failed", "disconnected"].includes(state)) {
@@ -189,6 +200,8 @@ function cleanupPeerConnection() {
   remoteShutterButton.disabled = true;
 }
 async function disconnect() {
+  clearInterval(heartbeatTimer);
+  try { await callRoomApi("release"); } catch {}
   try { await broadcast("controller-left", { controllerId }); } catch {}
   cleanupPeerConnection();
   if (signalChannel && supabaseClient) await supabaseClient.removeChannel(signalChannel);

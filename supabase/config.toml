@@ -1,2 +1,5 @@
 [functions.P115-get-turn-credentials]
 verify_jwt = false
+
+[functions.P115-room]
+verify_jwt = false

@@ -1,0 +1,1 @@
+-- V0.04 不建立 anon 直接存取政策。所有房間操作均經 P115-room Edge Function 使用 service role。

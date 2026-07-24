@@ -105,3 +105,5 @@ footer p { margin-bottom: 0; }
 .connection-path { margin:10px 0 0; color:var(--muted); font-size:.86rem; }
 .connection-path strong { color:var(--text); }
 .connection-details { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+
+.institution-line{margin:0 0 .35rem;font-size:.95rem;letter-spacing:.04em}.institution-line strong{font-weight:800;color:#0f766e;margin-right:.2rem}.technical-card{margin-top:1rem;padding:1rem 1.1rem;border:1px solid #dbe3ea;border-radius:16px;background:#f8fafc;color:#475569;font-size:.9rem;line-height:1.75}.technical-card h2{margin:0 0 .45rem;color:#1f2937;font-size:1rem}.technical-card p{margin:.25rem 0}footer a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}

@@ -28,6 +28,7 @@ const joinHint = document.querySelector("#joinHint");
 const forceTurnToggle = document.querySelector("#forceTurnToggle");
 const forceTurnRow = document.querySelector("#forceTurnRow");
 const connectionPath = document.querySelector("#connectionPath");
+const roomCountdown = document.querySelector("#roomCountdown");
 
 let mediaStream = null;
 let facingMode = "environment";
@@ -45,6 +46,9 @@ let remoteDescriptionReady = false;
 let pendingIceCandidates = [];
 let forceRelay = false;
 let activeIceConfig = null;
+let roomExpiresAt = null;
+let countdownTimer = null;
+let heartbeatTimer = null;
 
 function isConfigured() {
   return cfg?.SUPABASE_URL && cfg?.SUPABASE_PUBLISHABLE_KEY &&
@@ -175,6 +179,15 @@ function getControllerBaseUrl() {
   if (cfg.CONTROLLER_BASE_URL) return cfg.CONTROLLER_BASE_URL;
   return new URL("controller.html", window.location.href).href;
 }
+async function callRoomApi(action, extra = {}) {
+  const url = `${cfg.SUPABASE_URL}/functions/v1/${cfg.ROOM_FUNCTION_NAME}`;
+  const response = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.SUPABASE_PUBLISHABLE_KEY,"Authorization":`Bearer ${cfg.SUPABASE_PUBLISHABLE_KEY}`},body:JSON.stringify({action,roomId,token:roomToken,...extra})});
+  const body=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(body.error||`房間服務回應 ${response.status}`);
+  return body;
+}
+function startCountdown(){clearInterval(countdownTimer);const update=()=>{if(!roomExpiresAt||!roomCountdown)return;const left=Math.max(0,new Date(roomExpiresAt).getTime()-Date.now());const s=Math.ceil(left/1000);roomCountdown.textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;if(left<=0){clearInterval(countdownTimer);if(!controllerId)joinHint.textContent="QR Code 已失效，請結束後重新建立房間。";}};update();countdownTimer=setInterval(update,1000)}
+function startHeartbeat(){clearInterval(heartbeatTimer);heartbeatTimer=setInterval(()=>{if(roomId&&roomToken&&controllerId)callRoomApi("heartbeat",{controllerId}).catch(console.warn)},10000)}
 async function broadcast(event, payload) {
   if (!signalChannel) return;
   await signalChannel.send({ type: "broadcast", event, payload });
@@ -187,9 +200,9 @@ async function createRoom() {
     return;
   }
   createRoomButton.disabled = true;
-  roomId = randomHex(6).toUpperCase();
-  roomToken = randomHex(20);
   controllerId = null;
+  try { const created = await callRoomApi("create", { forceTurn: forceRelay }); roomId=created.roomId; roomToken=created.token; roomExpiresAt=created.expiresAt; startCountdown(); }
+  catch(error){ setRoomState(`建立房間失敗：${error.message}`,"錯誤","badge-error"); createRoomButton.disabled=false; return; }
   supabaseClient ||= window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY);
   signalChannel = supabaseClient.channel(`p115:${roomId}`, { config: { broadcast: { self: false } } });
   signalChannel
@@ -226,7 +239,9 @@ async function handleJoinRequest(message) {
     await broadcast("join-rejected", { target: payload.controllerId, reason: "occupied" });
     return;
   }
+  try { await callRoomApi("heartbeat", { controllerId: payload.controllerId }); } catch(error) { await broadcast("join-rejected", { target: payload.controllerId, reason: error.message }); return; }
   controllerId = payload.controllerId;
+  startHeartbeat();
   joinHint.textContent = "控制手機已加入，正在建立 WebRTC DataChannel……";
   setRoomState("B 已加入，正在建立點對點連線。", "連線中", "badge-waiting");
   await broadcast("join-accepted", { target: controllerId, cameraId: roomId });
@@ -247,6 +262,7 @@ async function startPeerConnection() {
     if (state === "connected") {
       setRoomState("遠端快門已連線。", "已連線", "badge-connected");
       joinHint.textContent = "B 手機現在可以按下遠端快門。";
+      updateConnectionPath();
     } else if (["failed", "disconnected"].includes(state)) {
       setRoomState("WebRTC 連線中斷，等待重新連線。", "中斷", "badge-error");
     }
@@ -295,8 +311,10 @@ function handleControllerLeft(message) {
   if (message.payload?.controllerId !== controllerId) return;
   controllerId = null;
   cleanupPeerConnection();
-  joinHint.textContent = "控制手機已離開，可重新掃描加入。";
-  setRoomState("房間仍開啟，等待 B 手機加入。", "等待掃描", "badge-waiting");
+  clearInterval(heartbeatTimer);
+  joinHint.textContent = "控制手機暫時離線，30 秒內保留同一裝置重連權。";
+  setRoomState("等待原控制手機重新連線。", "重連中", "badge-waiting");
+  setTimeout(() => { if (!controllerId && signalChannel) { joinHint.textContent = "重連期限已結束，可由控制手機重新掃描加入。"; setRoomState("房間仍開啟，等待 B 手機加入。", "等待掃描", "badge-waiting"); } }, 30000);
 }
 async function updateConnectionPath() {
   try {
@@ -316,12 +334,14 @@ function cleanupPeerConnection() {
   pendingIceCandidates = [];
 }
 async function closeRoom() {
+  try { if(roomId&&roomToken) await callRoomApi("close"); } catch(error) { console.warn(error); }
   cleanupPeerConnection();
   if (signalChannel && supabaseClient) {
     try { await broadcast("room-closed", { roomId }); } catch {}
     await supabaseClient.removeChannel(signalChannel);
   }
   signalChannel = null;
+  clearInterval(countdownTimer); clearInterval(heartbeatTimer); roomExpiresAt=null;
   roomId = null;
   roomToken = null;
   controllerId = null;

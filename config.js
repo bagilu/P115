@@ -1,12 +1,13 @@
 "use strict";
 
-// P115 V0.03 公開前端設定。
+// P115 V0.04 公開前端設定。
 // 只放 Supabase URL 與 Publishable/anon key；Metered API Key 必須放在 Edge Function Secret。
 window.P115_CONFIG = {
   SUPABASE_URL: "https://mfljkyvdadxlrbxlboce.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mbGpreXZkYWR4bHJieGxib2NlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ4MTQwMDUsImV4cCI6MjA4MDM5MDAwNX0.Z4OeacVpO8yM1d1uOWZ6jU2Gl7wgEbhXvAFSqF5pBRs",
 
   EDGE_FUNCTION_NAME: "P115-get-turn-credentials",
+  ROOM_FUNCTION_NAME: "P115-room",
 
   // Edge Function 暫時不可用時的安全退回值；只能使用 STUN。
   FALLBACK_ICE_SERVERS: [
