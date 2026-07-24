@@ -6,7 +6,7 @@ window.P115_CONFIG = {
   SUPABASE_URL: "https://mfljkyvdadxlrbxlboce.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mbGpreXZkYWR4bHJieGxib2NlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ4MTQwMDUsImV4cCI6MjA4MDM5MDAwNX0.Z4OeacVpO8yM1d1uOWZ6jU2Gl7wgEbhXvAFSqF5pBRs",
 
-  EDGE_FUNCTION_NAME: "get-turn-credentials",
+  EDGE_FUNCTION_NAME: "P115-get-turn-credentials",
 
   // Edge Function 暫時不可用時的安全退回值；只能使用 STUN。
   FALLBACK_ICE_SERVERS: [
