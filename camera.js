@@ -29,6 +29,7 @@ const forceTurnToggle = document.querySelector("#forceTurnToggle");
 const forceTurnRow = document.querySelector("#forceTurnRow");
 const connectionPath = document.querySelector("#connectionPath");
 const roomCountdown = document.querySelector("#roomCountdown");
+const autoSaveToggle = document.querySelector("#autoSaveToggle");
 
 let mediaStream = null;
 let facingMode = "environment";
@@ -52,6 +53,7 @@ let heartbeatTimer = null;
 let previewSender = null;
 let previewExpiresAt = 0;
 let previewTimer = null;
+let previewPrimed = false;
 
 function isConfigured() {
   return cfg?.SUPABASE_URL && cfg?.SUPABASE_PUBLISHABLE_KEY &&
@@ -138,6 +140,15 @@ function createPhotoFilename() {
   const pad = (v) => String(v).padStart(2, "0");
   return `P115_RemoteShot_${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.jpg`;
 }
+function triggerPhotoDownload(url, filename) {
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.style.display = "none";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+}
 async function capturePhoto(source = "local", requestId = null) {
   if (!mediaStream || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) throw new Error("相機畫面尚未準備完成");
   const width = video.videoWidth;
@@ -162,6 +173,15 @@ async function capturePhoto(source = "local", requestId = null) {
   photoInfo.textContent = `第 ${photoCount} 張｜${width} × ${height}｜約 ${sizeKb.toLocaleString()} KB｜${source === "remote" ? "遠端快門" : "本機快門"}`;
   photoSection.classList.remove("hidden");
   setStatus("拍攝成功", "success");
+  if (autoSaveToggle?.checked) {
+    try {
+      triggerPhotoDownload(photoObjectUrl, filename);
+      photoInfo.textContent += "｜已要求自動下載";
+    } catch (error) {
+      console.warn("自動下載失敗", error);
+      photoInfo.textContent += "｜自動下載未完成，請按下載 JPG";
+    }
+  }
   if (source === "local") photoSection.scrollIntoView({ behavior: "smooth", block: "start" });
   if (requestId) sendControl({ type: "capture-result", requestId, success: true, photoCount, width, height });
   return { photoCount, width, height };
@@ -256,9 +276,13 @@ async function startPeerConnection() {
   pendingIceCandidates = [];
   activeIceConfig = await window.P115WebRTC.getIceConfiguration({ roomId, token: roomToken, role: "camera", forceRelay });
   peerConnection = new RTCPeerConnection({ iceServers: activeIceConfig.iceServers, iceTransportPolicy: activeIceConfig.iceTransportPolicy });
-  // 預先建立 video m-line；平時 sender 沒有 track，因此不傳送影像。
-  const previewTransceiver = peerConnection.addTransceiver("video", { direction: "sendonly" });
+  // 以實際相機 track 建立 video m-line，確保控制端能建立 receiver。
+  // 連線完成後立即移除 track；之後只在 10 秒預覽期間重新掛載。
+  const cameraTrack = mediaStream?.getVideoTracks?.()[0];
+  if (!cameraTrack) throw new Error("相機影像尚未準備完成");
+  const previewTransceiver = peerConnection.addTransceiver(cameraTrack, { direction: "sendonly" });
   previewSender = previewTransceiver.sender;
+  previewPrimed = true;
   if (activeIceConfig.warning) joinHint.textContent = `TURN 取得失敗，暫以 STUN 測試：${activeIceConfig.warning}`;
   peerConnection.onicecandidate = (event) => {
     if (event.candidate) broadcast("ice-candidate", { target: controllerId, from: "camera", candidate: event.candidate.toJSON() });
@@ -269,6 +293,10 @@ async function startPeerConnection() {
       setRoomState("遠端快門已連線。", "已連線", "badge-connected");
       joinHint.textContent = "B 手機現在可以按下遠端快門。";
       updateConnectionPath();
+      if (previewPrimed) {
+        previewPrimed = false;
+        setTimeout(() => { previewSender?.replaceTrack(null).catch(console.warn); }, 500);
+      }
     } else if (["failed", "disconnected"].includes(state)) {
       setRoomState("WebRTC 連線中斷，等待重新連線。", "中斷", "badge-error");
     }
@@ -381,6 +409,7 @@ function cleanupPeerConnection() {
   previewExpiresAt = 0;
   try { previewSender?.replaceTrack(null); } catch {}
   previewSender = null;
+  previewPrimed = false;
   try { controlChannel?.close(); } catch {}
   try { peerConnection?.close(); } catch {}
   controlChannel = null;
@@ -421,6 +450,14 @@ async function copyControllerLink() {
 startCameraButton.addEventListener("click", startCamera);
 stopCameraButton.addEventListener("click", stopCamera);
 switchCameraButton.addEventListener("click", switchCamera);
+if (autoSaveToggle) {
+  const savedPreference = localStorage.getItem("P115_AUTO_SAVE");
+  autoSaveToggle.checked = savedPreference !== "0";
+  autoSaveToggle.addEventListener("change", () => {
+    localStorage.setItem("P115_AUTO_SAVE", autoSaveToggle.checked ? "1" : "0");
+  });
+}
+
 captureButton.addEventListener("click", async () => { try { await capturePhoto("local"); } catch (e) { setStatus(e.message, "error"); } });
 discardButton.addEventListener("click", discardPhoto);
 createRoomButton.addEventListener("click", createRoom);

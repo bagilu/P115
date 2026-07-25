@@ -1,4 +1,4 @@
-# P115 遠拍助手 RemoteShot V0.05
+# P115 遠拍助手 RemoteShot V0.05.1
 
 本版以 V0.04 已驗證的短效安全房間為基礎，新增：
 
@@ -18,4 +18,14 @@
 - 正確 API：`https://<app>.metered.live/api/v1/turn/credentials?apiKey=<key>`。
 - 兩個 Edge Functions 的 Verify JWT 維持關閉。
 
-V0.05 不需新增或修改資料表。若 V0.04 已部署成功，只需更新 GitHub Pages 前端檔案；Edge Function 可保留現有已修正版。
+V0.05.1 不需新增或修改資料表。若 V0.04 已部署成功，只需更新 GitHub Pages 前端檔案；Edge Function 可保留現有已修正版。
+
+
+## config.js 更新規則
+
+本更新包只提供 `config.sample.js`，不包含 `config.js`，避免覆蓋 GitHub 上已填妥的 Supabase URL 與 publishable/anon key。部署更新時請保留既有 `config.js`。首次部署才將 `config.sample.js` 複製為 `config.js` 後填入參數。
+
+## V0.05.1 修正
+
+- 修正控制端即時預覽沒有畫面的問題：建立 WebRTC offer 時先以實際相機 track 建立 video receiver，連線完成後移除 track；只有使用者要求預覽時才重新掛載 10 秒。
+- A 端新增「拍攝後自動下載 JPG」選項，預設開啟並記住偏好。瀏覽器仍可能要求允許多檔下載；照片會儲存在瀏覽器下載位置，不保證直接進入手機系統相簿。
