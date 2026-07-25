@@ -1,6 +1,6 @@
 "use strict";
 
-// P115 V0.04 公開前端設定。
+// P115 V0.05 公開前端設定。
 // 只放 Supabase URL 與 Publishable/anon key；Metered API Key 必須放在 Edge Function Secret。
 window.P115_CONFIG = {
   SUPABASE_URL: "https://mfljkyvdadxlrbxlboce.supabase.co",
@@ -18,5 +18,8 @@ window.P115_CONFIG = {
   CONTROLLER_BASE_URL: "",
 
   // 顯示「強制 TURN 測試」開關。正式使用請保持關閉。
-  ENABLE_FORCE_TURN_TEST: true
+  ENABLE_FORCE_TURN_TEST: true,
+
+  // 每次預覽秒數；控制端可在預覽期間延長同樣秒數。
+  PREVIEW_DURATION_SECONDS: 10
 };

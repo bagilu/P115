@@ -49,6 +49,9 @@ let activeIceConfig = null;
 let roomExpiresAt = null;
 let countdownTimer = null;
 let heartbeatTimer = null;
+let previewSender = null;
+let previewExpiresAt = 0;
+let previewTimer = null;
 
 function isConfigured() {
   return cfg?.SUPABASE_URL && cfg?.SUPABASE_PUBLISHABLE_KEY &&
@@ -253,6 +256,9 @@ async function startPeerConnection() {
   pendingIceCandidates = [];
   activeIceConfig = await window.P115WebRTC.getIceConfiguration({ roomId, token: roomToken, role: "camera", forceRelay });
   peerConnection = new RTCPeerConnection({ iceServers: activeIceConfig.iceServers, iceTransportPolicy: activeIceConfig.iceTransportPolicy });
+  // 預先建立 video m-line；平時 sender 沒有 track，因此不傳送影像。
+  const previewTransceiver = peerConnection.addTransceiver("video", { direction: "sendonly" });
+  previewSender = previewTransceiver.sender;
   if (activeIceConfig.warning) joinHint.textContent = `TURN 取得失敗，暫以 STUN 測試：${activeIceConfig.warning}`;
   peerConnection.onicecandidate = (event) => {
     if (event.candidate) broadcast("ice-candidate", { target: controllerId, from: "camera", candidate: event.candidate.toJSON() });
@@ -284,11 +290,55 @@ function configureControlChannel(channel) {
       } catch (error) {
         sendControl({ type: "capture-result", requestId: msg.requestId, success: false, message: error.message });
       }
+    } else if (msg.type === "preview-start") {
+      await startTimedPreview();
+    } else if (msg.type === "preview-extend") {
+      extendTimedPreview();
     } else if (msg.type === "ping") {
       sendControl({ type: "pong", at: Date.now() });
     }
   };
   channel.onclose = () => setRoomState("DataChannel 已關閉。", "中斷", "badge-error");
+}
+async function startTimedPreview() {
+  if (!mediaStream || !previewSender) {
+    sendControl({ type: "preview-error", message: "拍攝端相機尚未準備完成" });
+    return;
+  }
+  const track = mediaStream.getVideoTracks()[0];
+  if (!track || track.readyState !== "live") {
+    sendControl({ type: "preview-error", message: "找不到可用的相機影像" });
+    return;
+  }
+  try {
+    await previewSender.replaceTrack(track);
+    const seconds = Number(cfg.PREVIEW_DURATION_SECONDS) || 10;
+    previewExpiresAt = Date.now() + seconds * 1000;
+    sendControl({ type: "preview-state", active: true, expiresAt: previewExpiresAt });
+    startPreviewTimer();
+  } catch (error) {
+    sendControl({ type: "preview-error", message: error?.message || "無法啟動即時預覽" });
+  }
+}
+function extendTimedPreview() {
+  if (!previewExpiresAt || !previewSender?.track) return;
+  const seconds = Number(cfg.PREVIEW_DURATION_SECONDS) || 10;
+  previewExpiresAt = Math.max(previewExpiresAt, Date.now()) + seconds * 1000;
+  sendControl({ type: "preview-state", active: true, expiresAt: previewExpiresAt });
+}
+function startPreviewTimer() {
+  clearInterval(previewTimer);
+  previewTimer = setInterval(() => {
+    if (!previewExpiresAt) return;
+    if (Date.now() >= previewExpiresAt) stopTimedPreview();
+  }, 250);
+}
+async function stopTimedPreview() {
+  clearInterval(previewTimer);
+  previewTimer = null;
+  previewExpiresAt = 0;
+  try { await previewSender?.replaceTrack(null); } catch (error) { console.warn(error); }
+  sendControl({ type: "preview-state", active: false });
 }
 function sendControl(payload) {
   if (controlChannel?.readyState === "open") controlChannel.send(JSON.stringify(payload));
@@ -326,6 +376,11 @@ async function updateConnectionPath() {
   }
 }
 function cleanupPeerConnection() {
+  clearInterval(previewTimer);
+  previewTimer = null;
+  previewExpiresAt = 0;
+  try { previewSender?.replaceTrack(null); } catch {}
+  previewSender = null;
   try { controlChannel?.close(); } catch {}
   try { peerConnection?.close(); } catch {}
   controlChannel = null;

@@ -9,6 +9,12 @@ const controllerRoomCode = document.querySelector("#controllerRoomCode");
 const remotePhotoCount = document.querySelector("#remotePhotoCount");
 const disconnectButton = document.querySelector("#disconnectButton");
 const controllerConnectionPath = document.querySelector("#controllerConnectionPath");
+const previewPanel = document.querySelector("#previewPanel");
+const remotePreviewVideo = document.querySelector("#remotePreviewVideo");
+const previewPlaceholder = document.querySelector("#previewPlaceholder");
+const previewButton = document.querySelector("#previewButton");
+const extendPreviewButton = document.querySelector("#extendPreviewButton");
+const previewCountdown = document.querySelector("#previewCountdown");
 
 const params = new URLSearchParams(location.search);
 const roomId = params.get("room")?.toUpperCase() || "";
@@ -25,6 +31,8 @@ let pendingIceCandidates = [];
 let capturePending = false;
 let activeIceConfig = null;
 let heartbeatTimer = null;
+let previewCountdownTimer = null;
+let previewExpiresAt = 0;
 
 function randomHex(bytes) {
   const values = new Uint8Array(bytes);
@@ -108,6 +116,11 @@ async function handleOffer(message) {
     controlChannel = event.channel;
     configureControlChannel(controlChannel);
   };
+  peerConnection.ontrack = (event) => {
+    const [stream] = event.streams;
+    remotePreviewVideo.srcObject = stream || new MediaStream([event.track]);
+    remotePreviewVideo.play().catch(() => {});
+  };
   peerConnection.onconnectionstatechange = () => {
     const state = peerConnection?.connectionState;
     if (state === "connected") {
@@ -130,6 +143,7 @@ async function handleOffer(message) {
 function configureControlChannel(channel) {
   channel.onopen = () => {
     remoteShutterButton.disabled = false;
+    previewButton.disabled = false;
     setCaptureMessage("可以開始遠端拍攝");
     setState("遠端快門已連線。", "已連線", "badge-connected");
   };
@@ -140,6 +154,11 @@ function configureControlChannel(channel) {
       remotePhotoCount.textContent = String(msg.photoCount || 0);
     } else if (msg.type === "connection-path") {
       controllerConnectionPath.textContent = msg.label || "已連線";
+    } else if (msg.type === "preview-state") {
+      updatePreviewState(Boolean(msg.active), Number(msg.expiresAt || 0));
+    } else if (msg.type === "preview-error") {
+      updatePreviewState(false, 0);
+      setCaptureMessage(`預覽失敗：${msg.message || "未知錯誤"}`, "error");
     } else if (msg.type === "capture-result") {
       capturePending = false;
       remoteShutterButton.disabled = false;
@@ -155,6 +174,43 @@ function configureControlChannel(channel) {
     remoteShutterButton.disabled = true;
     setState("DataChannel 已關閉。", "中斷", "badge-error");
   };
+}
+function sendPreviewRequest(type) {
+  if (controlChannel?.readyState !== "open") return;
+  controlChannel.send(JSON.stringify({ type }));
+  if (type === "preview-start") {
+    previewButton.disabled = true;
+    setCaptureMessage("正在啟動 10 秒預覽……");
+  }
+}
+function updatePreviewState(active, expiresAt) {
+  clearInterval(previewCountdownTimer);
+  previewCountdownTimer = null;
+  previewExpiresAt = active ? expiresAt : 0;
+  previewPanel.classList.toggle("preview-active", active);
+  previewPlaceholder.classList.toggle("hidden", active);
+  remotePreviewVideo.classList.toggle("hidden", !active);
+  previewButton.classList.toggle("hidden", active);
+  extendPreviewButton.classList.toggle("hidden", !active);
+  previewButton.disabled = controlChannel?.readyState !== "open";
+  extendPreviewButton.disabled = !active;
+  if (!active) {
+    previewCountdown.textContent = "";
+    remotePreviewVideo.pause();
+    setCaptureMessage("即時預覽已結束；遠端快門仍可使用");
+    return;
+  }
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((previewExpiresAt - Date.now()) / 1000));
+    previewCountdown.textContent = `剩餘 ${left} 秒`;
+    if (left <= 0) {
+      clearInterval(previewCountdownTimer);
+      previewCountdownTimer = null;
+    }
+  };
+  tick();
+  previewCountdownTimer = setInterval(tick, 250);
+  setCaptureMessage("即時預覽中；可直接按下快門");
 }
 async function handleRemoteIceCandidate(message) {
   const payload = message.payload || {};
@@ -191,6 +247,11 @@ async function updateConnectionPath() {
   }
 }
 function cleanupPeerConnection() {
+  clearInterval(previewCountdownTimer);
+  previewCountdownTimer = null;
+  previewExpiresAt = 0;
+  updatePreviewState(false, 0);
+  remotePreviewVideo.srcObject = null;
   try { controlChannel?.close(); } catch {}
   try { peerConnection?.close(); } catch {}
   controlChannel = null;
@@ -198,6 +259,8 @@ function cleanupPeerConnection() {
   remoteDescriptionReady = false;
   pendingIceCandidates = [];
   remoteShutterButton.disabled = true;
+  previewButton.disabled = true;
+  extendPreviewButton.disabled = true;
 }
 async function disconnect() {
   clearInterval(heartbeatTimer);
@@ -212,6 +275,8 @@ async function disconnect() {
 }
 
 remoteShutterButton.addEventListener("click", sendCapture);
+previewButton.addEventListener("click", () => sendPreviewRequest("preview-start"));
+extendPreviewButton.addEventListener("click", () => sendPreviewRequest("preview-extend"));
 disconnectButton.addEventListener("click", disconnect);
 window.addEventListener("pagehide", disconnect);
 connect();

@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.04 控制端</title>
+  <title>P115 遠拍助手 RemoteShot — V0.05 控制端</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="app-shell controller-shell">
     <header class="app-header">
-      <p class="institution-line"><strong>慈濟大學經營管理學系</strong>學生作品</p><p class="eyebrow">P115</p>
+      <p class="eyebrow">P115</p>
       <h1>遠拍助手 <span>RemoteShot</span></h1>
       <p class="subtitle">控制端</p>
-      <p class="version">V0.04｜短效安全房間＋單一控制端</p>
+      <p class="version">V0.05｜自動連線路徑＋10 秒即時預覽</p>
     </header>
 
     <section class="controller-card" aria-labelledby="controller-title">
@@ -26,9 +26,17 @@
       </div>
 
       <div class="controller-main">
-        <div class="camera-absent-panel">
-          <span class="control-icon" aria-hidden="true">◎</span>
-          <p>本版本預設不傳送 A 手機畫面，以節省網路流量。</p>
+        <div id="previewPanel" class="preview-panel">
+          <video id="remotePreviewVideo" class="hidden" autoplay playsinline muted></video>
+          <div id="previewPlaceholder" class="camera-absent-panel">
+            <span class="control-icon" aria-hidden="true">◎</span>
+            <p>預設不傳送 A 手機畫面。需要確認構圖時，可查看 10 秒即時預覽。</p>
+          </div>
+          <div class="preview-actions">
+            <button id="previewButton" class="button button-secondary" type="button" disabled>查看 10 秒預覽</button>
+            <button id="extendPreviewButton" class="button button-secondary hidden" type="button" disabled>延長 10 秒</button>
+            <strong id="previewCountdown" class="preview-countdown" aria-live="polite"></strong>
+          </div>
         </div>
 
         <button id="remoteShutterButton" class="remote-shutter" type="button" disabled aria-label="遠端拍照">
@@ -46,8 +54,8 @@
       <button id="disconnectButton" class="button button-secondary button-wide" type="button" disabled>中斷連線</button>
     </section>
 
-    <section class="technical-card"><h2>技術文件</h2><p>本控制端使用 Supabase Realtime 完成 signaling，並以 WebRTC DataChannel 傳送快門指令。QR Code 五分鐘內有效，同一房間僅允許一台 B 手機取得控制權；短暫斷線可在三十秒內由同一裝置重新連線。</p></section>
-    <footer><p>P115 RemoteShot｜<a href="https://tcubmdsbilab.github.io/P101/" target="_blank" rel="noopener">SBI Lab</a></p></footer>
+    <section class="technical-card"><h2>技術文件</h2><p>本控制端使用 Supabase Realtime 完成 signaling，並以 WebRTC DataChannel 傳送快門指令。一般模式會優先嘗試直接連線，嚴格網路環境下由 WebRTC 自動選用 Metered TURN relay。即時預覽每次十秒，可主動延長十秒，時間到後停止傳送影像。QR Code 五分鐘內有效，同一房間僅允許一台 B 手機取得控制權；短暫斷線可在三十秒內由同一裝置重新連線。</p></section>
+    <footer><p class="institution-line"><strong>慈濟大學經營管理學系</strong>學生作品</p><p>P115 RemoteShot｜<a href="https://tcubmdsbilab.github.io/P101/" target="_blank" rel="noopener">SBI Lab</a></p></footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

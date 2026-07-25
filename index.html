@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.04 拍攝端</title>
+  <title>P115 遠拍助手 RemoteShot — V0.05 拍攝端</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="app-shell">
     <header class="app-header">
-      <p class="institution-line"><strong>慈濟大學經營管理學系</strong>學生作品</p><p class="eyebrow">P115</p>
+      <p class="eyebrow">P115</p>
       <h1>遠拍助手 <span>RemoteShot</span></h1>
       <p class="subtitle">跨網路雙手機遠端拍攝系統</p>
-      <p class="version">V0.04｜短效安全房間＋遠端快門</p>
+      <p class="version">V0.05｜自動連線路徑＋限時即時預覽</p>
     </header>
 
     <section class="connection-card" aria-labelledby="connection-title">
@@ -83,17 +83,17 @@
         <a id="downloadLink" class="button button-primary" download>下載 JPG</a>
         <button id="discardButton" class="button button-secondary" type="button">清除照片</button>
       </div>
-      <p class="save-note">照片只保留在 A 手機；V0.04 不會把影像傳給 B，也不會上傳至 Supabase。</p>
+      <p class="save-note">照片只保留在 A 手機；即時預覽只在控制端主動要求的短時間內傳送，照片不會上傳至 Supabase。</p>
     </section>
 
     <canvas id="captureCanvas" hidden></canvas>
     <section class="technical-card" aria-labelledby="technical-title">
       <h2 id="technical-title">技術文件</h2>
-      <p>本版本使用 Supabase Realtime 交換 WebRTC signaling，使用 WebRTC DataChannel 傳送快門控制訊息；預設不傳送影像。房間由 Supabase Edge Function 建立與管理，QR Code 五分鐘內有效，第一台控制手機取得控制權後即鎖定；暫時斷線可在三十秒內以同一裝置重新連線。</p>
+      <p>本版本使用 Supabase Realtime 交換 WebRTC signaling，使用 WebRTC DataChannel 傳送快門控制訊息；預設不傳送影像，控制端可按需查看十秒即時預覽並延長十秒。房間由 Supabase Edge Function 建立與管理，QR Code 五分鐘內有效，第一台控制手機取得控制權後即鎖定；暫時斷線可在三十秒內以同一裝置重新連線。</p>
       <p>一般模式優先嘗試直接連線，必要時使用 Metered TURN；強制 TURN 僅供驗證。Metered Free 20GB 方案的 credentials API 不帶 region 參數。</p>
     </section>
 
-    <footer><p>P115 RemoteShot｜<a href="https://tcubmdsbilab.github.io/P101/" target="_blank" rel="noopener">SBI Lab</a></p></footer>
+    <footer><p class="institution-line"><strong>慈濟大學經營管理學系</strong>學生作品</p><p>P115 RemoteShot｜<a href="https://tcubmdsbilab.github.io/P101/" target="_blank" rel="noopener">SBI Lab</a></p></footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

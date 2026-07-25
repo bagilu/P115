@@ -107,3 +107,11 @@ footer p { margin-bottom: 0; }
 .connection-details { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 
 .institution-line{margin:0 0 .35rem;font-size:.95rem;letter-spacing:.04em}.institution-line strong{font-weight:800;color:#0f766e;margin-right:.2rem}.technical-card{margin-top:1rem;padding:1rem 1.1rem;border:1px solid #dbe3ea;border-radius:16px;background:#f8fafc;color:#475569;font-size:.9rem;line-height:1.75}.technical-card h2{margin:0 0 .45rem;color:#1f2937;font-size:1rem}.technical-card p{margin:.25rem 0}footer a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+
+.preview-panel { width: 100%; }
+.preview-panel video { width: 100%; min-height: 170px; max-height: 56vh; aspect-ratio: 3 / 4; object-fit: contain; border-radius: 16px; background: #030712; }
+.preview-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 10px; }
+.preview-countdown { min-width: 76px; color: var(--warning); font-size: .9rem; text-align: right; }
+.preview-active .preview-actions { grid-template-columns: minmax(0, 1fr) auto; }
+footer .institution-line { margin-bottom: .35rem; }

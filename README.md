@@ -1,27 +1,21 @@
-# P115 遠拍助手 RemoteShot V0.04
+# P115 遠拍助手 RemoteShot V0.05
 
-## 已驗證基準
+本版以 V0.04 已驗證的短效安全房間為基礎，新增：
+
+- 一般模式使用 `iceTransportPolicy: "all"`，優先直接 P2P；嚴格網路環境下由 WebRTC 自動選擇 TURN relay。
+- 控制端可按「查看 10 秒預覽」，預覽期間可按「延長 10 秒」。
+- 預覽倒數結束後，拍攝端以 `RTCRtpSender.replaceTrack(null)` 停止影像傳輸；遠端快門仍保持連線。
+- 頁首移除系所文字，改放在頁尾 SBI Lab 附近。
+- 保留 V0.04 的 QR Code 五分鐘期限、單一 B 鎖定、30 秒重連、主動關閉房間。
+
+## 重要部署設定
+
+- Edge Function：`P115-room`
 - Edge Function：`P115-get-turn-credentials`
-- Metered Free 20GB credentials API **不可加入 region 參數**
-- Secrets：`METERED_APP_NAME`、`METERED_API_KEY`
-- 強制 TURN 已驗證成功
+- `config.js` 的名稱必須與上面完全一致。
+- Secrets：`METERED_APP_NAME`、`METERED_API_KEY`。
+- Metered Free 20GB credentials API **不可加入 `region` query parameter**。
+- 正確 API：`https://<app>.metered.live/api/v1/turn/credentials?apiKey=<key>`。
+- 兩個 Edge Functions 的 Verify JWT 維持關閉。
 
-## V0.04 新增
-- `TblP115Rooms` 短效房間資料表
-- QR Code 五分鐘有效
-- Edge Function 原子化單一 B claim
-- 同一 B 的 30 秒重連權
-- A 主動關閉房間
-- 房間 token 在取得 TURN credentials 前會由資料庫驗證
-- 技術說明移到頁面底部
-- SBI Lab 頁尾連結
-
-## 部署順序
-1. 在 `config.js` 填入既有 Supabase URL 與 publishable/anon key。
-2. 依序執行 `Database/` 內 SQL。
-3. 部署 `P115-room` 與 `P115-get-turn-credentials`，兩者均關閉 Verify JWT。
-4. 保留已設定的 `METERED_APP_NAME`、`METERED_API_KEY`。
-5. 上傳根目錄前端檔案至 GitHub Pages。
-
-## 注意
-若未來升級 Metered 付費方案，應重新查核官方 API 後再評估 region、global routing 或 project 功能，不可直接自行加入。
+V0.05 不需新增或修改資料表。若 V0.04 已部署成功，只需更新 GitHub Pages 前端檔案；Edge Function 可保留現有已修正版。
