@@ -9,8 +9,7 @@ window.P115WebRTC = (() => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": cfg.SUPABASE_PUBLISHABLE_KEY,
-        "Authorization": `Bearer ${cfg.SUPABASE_PUBLISHABLE_KEY}`
+        "apikey": cfg.SUPABASE_PUBLISHABLE_KEY
       },
       body: JSON.stringify({ roomId, token, role })
     });

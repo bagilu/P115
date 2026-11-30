@@ -30,6 +30,10 @@ const forceTurnRow = document.querySelector("#forceTurnRow");
 const connectionPath = document.querySelector("#connectionPath");
 const roomCountdown = document.querySelector("#roomCountdown");
 const autoSaveToggle = document.querySelector("#autoSaveToggle");
+const intervalStatusPanel = document.querySelector("#intervalStatusPanel");
+const intervalCameraProgress = document.querySelector("#intervalCameraProgress");
+const intervalCameraCountdown = document.querySelector("#intervalCameraCountdown");
+const stopIntervalCameraButton = document.querySelector("#stopIntervalCameraButton");
 
 let mediaStream = null;
 let facingMode = "environment";
@@ -54,6 +58,10 @@ let previewSender = null;
 let previewExpiresAt = 0;
 let previewTimer = null;
 let previewPrimed = false;
+let intervalCaptureActive = false;
+let intervalCaptureTimer = null;
+let intervalUiTimer = null;
+let intervalCapturePlan = null;
 
 function isConfigured() {
   return cfg?.SUPABASE_URL && cfg?.SUPABASE_PUBLISHABLE_KEY &&
@@ -110,6 +118,7 @@ async function startCamera() {
   }
 }
 function stopCamera() {
+  stopIntervalCapture("camera-stopped");
   closeRoom();
   stopMediaTracks();
   updateControls(false);
@@ -170,7 +179,8 @@ async function capturePhoto(source = "local", requestId = null) {
   downloadLink.download = filename;
   photoCount += 1;
   const sizeKb = Math.round(blob.size / 1024);
-  photoInfo.textContent = `第 ${photoCount} 張｜${width} × ${height}｜約 ${sizeKb.toLocaleString()} KB｜${source === "remote" ? "遠端快門" : "本機快門"}`;
+  const sourceLabel = source === "remote" ? "遠端快門" : source === "interval" ? "間隔拍攝" : "本機快門";
+  photoInfo.textContent = `第 ${photoCount} 張｜${width} × ${height}｜約 ${sizeKb.toLocaleString()} KB｜${sourceLabel}`;
   photoSection.classList.remove("hidden");
   setStatus("拍攝成功", "success");
   if (autoSaveToggle?.checked) {
@@ -204,7 +214,7 @@ function getControllerBaseUrl() {
 }
 async function callRoomApi(action, extra = {}) {
   const url = `${cfg.SUPABASE_URL}/functions/v1/${cfg.ROOM_FUNCTION_NAME}`;
-  const response = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.SUPABASE_PUBLISHABLE_KEY,"Authorization":`Bearer ${cfg.SUPABASE_PUBLISHABLE_KEY}`},body:JSON.stringify({action,roomId,token:roomToken,...extra})});
+  const response = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,roomId,token:roomToken,...extra})});
   const body=await response.json().catch(()=>({}));
   if(!response.ok) throw new Error(body.error||`房間服務回應 ${response.status}`);
   return body;
@@ -318,6 +328,10 @@ function configureControlChannel(channel) {
       } catch (error) {
         sendControl({ type: "capture-result", requestId: msg.requestId, success: false, message: error.message });
       }
+    } else if (msg.type === "interval-start") {
+      await startIntervalCapture(msg);
+    } else if (msg.type === "interval-stop") {
+      stopIntervalCapture("remote-stop");
     } else if (msg.type === "preview-start") {
       await startTimedPreview();
     } else if (msg.type === "preview-extend") {
@@ -328,6 +342,86 @@ function configureControlChannel(channel) {
   };
   channel.onclose = () => setRoomState("DataChannel 已關閉。", "中斷", "badge-error");
 }
+function normalizeIntervalSettings(intervalSeconds, count) {
+  const seconds = Math.round(Number(intervalSeconds));
+  const shots = Math.round(Number(count));
+  if (!Number.isFinite(seconds) || seconds < 5 || seconds > 3600) throw new Error("拍攝間隔必須介於 5～3600 秒");
+  if (!Number.isFinite(shots) || shots < 2 || shots > 100) throw new Error("拍攝張數必須介於 2～100 張");
+  return { seconds, shots };
+}
+async function startIntervalCapture(msg) {
+  try {
+    if (intervalCaptureActive) throw new Error("已有一組間隔拍攝正在進行");
+    if (!mediaStream || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) throw new Error("拍攝端相機尚未準備完成");
+    const { seconds, shots } = normalizeIntervalSettings(msg.intervalSeconds, msg.count);
+    intervalCaptureActive = true;
+    intervalCapturePlan = { requestId: msg.requestId || null, intervalSeconds: seconds, total: shots, completed: 0, nextAt: Date.now() + seconds * 1000 };
+    intervalStatusPanel?.classList.remove("hidden");
+    updateIntervalCameraUi();
+    startIntervalUiTimer();
+    sendControl({ type: "interval-state", active: true, intervalSeconds: seconds, total: shots, completed: 0, nextAt: intervalCapturePlan.nextAt });
+    scheduleNextIntervalShot();
+  } catch (error) {
+    sendControl({ type: "interval-error", message: error?.message || "無法啟動間隔拍攝" });
+  }
+}
+function scheduleNextIntervalShot() {
+  clearTimeout(intervalCaptureTimer);
+  if (!intervalCaptureActive || !intervalCapturePlan) return;
+  const delay = Math.max(0, intervalCapturePlan.nextAt - Date.now());
+  intervalCaptureTimer = setTimeout(runIntervalShot, delay);
+}
+async function runIntervalShot() {
+  if (!intervalCaptureActive || !intervalCapturePlan) return;
+  try {
+    const result = await capturePhoto("interval");
+    intervalCapturePlan.completed += 1;
+    sendControl({
+      type: "interval-progress",
+      completed: intervalCapturePlan.completed,
+      total: intervalCapturePlan.total,
+      photoCount: result.photoCount,
+      width: result.width,
+      height: result.height
+    });
+    if (intervalCapturePlan.completed >= intervalCapturePlan.total) {
+      stopIntervalCapture("completed");
+      return;
+    }
+    intervalCapturePlan.nextAt += intervalCapturePlan.intervalSeconds * 1000;
+    if (intervalCapturePlan.nextAt < Date.now() + 250) intervalCapturePlan.nextAt = Date.now() + intervalCapturePlan.intervalSeconds * 1000;
+    sendControl({ type: "interval-state", active: true, intervalSeconds: intervalCapturePlan.intervalSeconds, total: intervalCapturePlan.total, completed: intervalCapturePlan.completed, nextAt: intervalCapturePlan.nextAt });
+    updateIntervalCameraUi();
+    scheduleNextIntervalShot();
+  } catch (error) {
+    sendControl({ type: "interval-error", message: error?.message || "間隔拍攝失敗" });
+    stopIntervalCapture("error", false);
+  }
+}
+function startIntervalUiTimer() {
+  clearInterval(intervalUiTimer);
+  intervalUiTimer = setInterval(updateIntervalCameraUi, 250);
+}
+function updateIntervalCameraUi() {
+  if (!intervalCaptureActive || !intervalCapturePlan) return;
+  if (intervalCameraProgress) intervalCameraProgress.textContent = `${intervalCapturePlan.completed} / ${intervalCapturePlan.total} 張`;
+  if (intervalCameraCountdown) {
+    const left = Math.max(0, Math.ceil((intervalCapturePlan.nextAt - Date.now()) / 1000));
+    intervalCameraCountdown.textContent = `下一張：${left} 秒後｜每隔 ${intervalCapturePlan.intervalSeconds} 秒`;
+  }
+}
+function stopIntervalCapture(reason = "local-stop", notify = true) {
+  const snapshot = intervalCapturePlan ? { ...intervalCapturePlan } : null;
+  clearTimeout(intervalCaptureTimer);
+  clearInterval(intervalUiTimer);
+  intervalCaptureTimer = null;
+  intervalUiTimer = null;
+  intervalCaptureActive = false;
+  intervalCapturePlan = null;
+  intervalStatusPanel?.classList.add("hidden");
+  if (notify && snapshot) sendControl({ type: "interval-state", active: false, reason, completed: snapshot.completed, total: snapshot.total });
+}
+
 async function startTimedPreview() {
   if (!mediaStream || !previewSender) {
     sendControl({ type: "preview-error", message: "拍攝端相機尚未準備完成" });
@@ -404,6 +498,7 @@ async function updateConnectionPath() {
   }
 }
 function cleanupPeerConnection() {
+  stopIntervalCapture("connection-closed");
   clearInterval(previewTimer);
   previewTimer = null;
   previewExpiresAt = 0;
@@ -460,6 +555,7 @@ if (autoSaveToggle) {
 
 captureButton.addEventListener("click", async () => { try { await capturePhoto("local"); } catch (e) { setStatus(e.message, "error"); } });
 discardButton.addEventListener("click", discardPhoto);
+stopIntervalCameraButton?.addEventListener("click", () => stopIntervalCapture("local-stop"));
 createRoomButton.addEventListener("click", createRoom);
 closeRoomButton.addEventListener("click", closeRoom);
 if (forceTurnRow) forceTurnRow.classList.toggle("hidden", !cfg.ENABLE_FORCE_TURN_TEST);

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.05.1 控制端</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>P115 遠拍助手 RemoteShot — V0.06 控制端</title>
+  <link rel="stylesheet" href="styles.css?v=0.06">
 </head>
 <body>
   <main class="app-shell controller-shell">
@@ -13,7 +13,7 @@
       <p class="eyebrow">P115</p>
       <h1>遠拍助手 <span>RemoteShot</span></h1>
       <p class="subtitle">控制端</p>
-      <p class="version">V0.05.1｜自動連線路徑＋10 秒即時預覽</p>
+      <p class="version">V0.06｜單張快門＋遠端間隔拍攝</p>
     </header>
 
     <section class="controller-card" aria-labelledby="controller-title">
@@ -43,6 +43,37 @@
           <span></span>
         </button>
         <p id="captureResult" class="capture-result">等待與拍攝機建立連線</p>
+
+        <section class="interval-card" aria-labelledby="interval-title">
+          <div class="section-heading compact-heading">
+            <div>
+              <h3 id="interval-title">間隔拍攝</h3>
+              <p class="status">按下開始後，第一張會在設定的 N 秒後拍攝。</p>
+            </div>
+          </div>
+          <div class="interval-fields">
+            <label>每隔
+              <input id="intervalSeconds" type="number" min="5" max="3600" step="1" value="60" inputmode="numeric">
+              秒
+            </label>
+            <label>共拍
+              <input id="intervalCount" type="number" min="2" max="100" step="1" value="5" inputmode="numeric">
+              張
+            </label>
+          </div>
+          <div class="preset-row" aria-label="常用間隔">
+            <button class="chip interval-preset" type="button" data-seconds="10">10 秒</button>
+            <button class="chip interval-preset" type="button" data-seconds="30">30 秒</button>
+            <button class="chip interval-preset" type="button" data-seconds="60">60 秒</button>
+            <button class="chip interval-preset" type="button" data-seconds="300">5 分鐘</button>
+          </div>
+          <button id="startIntervalButton" class="button button-primary button-wide" type="button" disabled>開始間隔拍攝</button>
+          <button id="stopIntervalButton" class="button button-danger button-wide hidden" type="button" disabled>停止間隔拍攝</button>
+          <div id="intervalProgressPanel" class="interval-progress hidden" aria-live="polite">
+            <strong id="intervalProgressText">0 / 0 張</strong>
+            <span id="intervalCountdownText">等待下一張……</span>
+          </div>
+        </section>
       </div>
 
       <div class="connection-details">
@@ -54,13 +85,16 @@
       <button id="disconnectButton" class="button button-secondary button-wide" type="button" disabled>中斷連線</button>
     </section>
 
-    <section class="technical-card"><h2>技術文件</h2><p>本控制端使用 Supabase Realtime 完成 signaling，並以 WebRTC DataChannel 傳送快門指令。一般模式會優先嘗試直接連線，嚴格網路環境下由 WebRTC 自動選用 Metered TURN relay。即時預覽每次十秒，可主動延長十秒，時間到後停止傳送影像。QR Code 五分鐘內有效，同一房間僅允許一台 B 手機取得控制權；短暫斷線可在三十秒內由同一裝置重新連線。</p></section>
-    <footer><p class="institution-line"><strong>慈濟大學經營管理學系</strong>學生作品</p><p>P115 RemoteShot｜<a href="https://tcubmdsbilab.github.io/P101/" target="_blank" rel="noopener">SBI Lab</a></p></footer>
+    <section class="technical-card"><h2>技術文件</h2><p>遠端快門與間隔拍攝控制透過 WebRTC DataChannel 傳送。間隔拍攝的計時器在 A 鏡頭機執行；B 設定 N 秒與 M 張後，A 依排程拍攝並逐張回報。A 頁面應保持開啟；若手機瀏覽器進入深度休眠，作業系統可能延後 JavaScript 計時器。</p><p>一般模式自動選擇直接連線或 TURN 中繼；10 秒即時預覽仍為按需啟動。<a href="privacy.html">使用分析與隱私說明</a></p></section>
+    <footer>
+      <p class="institution-line"><strong>慈濟大學</strong>｜<strong>經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室（SBI Lab）</a> · Web Version V0.06 · SBI-P-SDS v3.8</p>
+      <p>學生作品 · P115 RemoteShot</p>
+    </footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="webrtc-utils.js"></script>
-  <script src="controller.js" defer></script>
+  <script src="config.js?v=0.06"></script>
+  <script src="webrtc-utils.js?v=0.06"></script>
+  <script src="controller.js?v=0.06" defer></script>
 </body>
 </html>

@@ -1,31 +1,138 @@
-# P115 遠拍助手 RemoteShot V0.05.1
+# P115 遠拍助手 RemoteShot V0.06
 
-本版以 V0.04 已驗證的短效安全房間為基礎，新增：
+SDS：**SBI-P-SDS v3.8**
 
-- 一般模式使用 `iceTransportPolicy: "all"`，優先直接 P2P；嚴格網路環境下由 WebRTC 自動選擇 TURN relay。
-- 控制端可按「查看 10 秒預覽」，預覽期間可按「延長 10 秒」。
-- 預覽倒數結束後，拍攝端以 `RTCRtpSender.replaceTrack(null)` 停止影像傳輸；遠端快門仍保持連線。
-- 頁首移除系所文字，改放在頁尾 SBI Lab 附近。
-- 保留 V0.04 的 QR Code 五分鐘期限、單一 B 鎖定、30 秒重連、主動關閉房間。
+## 本版重點
 
-## 重要部署設定
+### 1. 遠端間隔拍攝
 
-- Edge Function：`P115-room`
-- Edge Function：`P115-get-turn-credentials`
-- `config.js` 的名稱必須與上面完全一致。
-- Secrets：`METERED_APP_NAME`、`METERED_API_KEY`。
-- Metered Free 20GB credentials API **不可加入 `region` query parameter**。
-- 正確 API：`https://<app>.metered.live/api/v1/turn/credentials?apiKey=<key>`。
-- 兩個 Edge Functions 的 Verify JWT 維持關閉。
+B 快門機可設定：
 
-V0.05.1 不需新增或修改資料表。若 V0.04 已部署成功，只需更新 GitHub Pages 前端檔案；Edge Function 可保留現有已修正版。
+- 每隔 N 秒拍一張（5～3600 秒）
+- 共拍 M 張（2～100 張）
+- 快捷間隔：10 秒、30 秒、60 秒、5 分鐘
+- 顯示完成張數與下一張倒數
+- A、B 兩端都可停止
 
+第一張不是立即拍攝，而是在第一個 N 秒到達後拍攝。計時由 A 鏡頭機本地執行，B 只送一次設定；每張完成後 A 再回報進度。
 
-## config.js 更新規則
+> 注意：網頁計時器仍受手機作業系統影響。間隔拍攝期間應讓 A 的瀏覽器頁面保持開啟；若裝置進入深度休眠，系統可能延後 JavaScript timer。
 
-本更新包只提供 `config.sample.js`，不包含 `config.js`，避免覆蓋 GitHub 上已填妥的 Supabase URL 與 publishable/anon key。部署更新時請保留既有 `config.js`。首次部署才將 `config.sample.js` 複製為 `config.js` 後填入參數。
+### 2. 保留 V0.05.1 已驗證功能
 
-## V0.05.1 修正
+- 一般模式：WebRTC 優先直接 P2P，必要時自動使用 Metered TURN relay。
+- 強制 TURN 測試仍可供技術驗證。
+- 10 秒即時預覽＋延長 10 秒。
+- QR Code 五分鐘有效。
+- 單一 B 控制端鎖定。
+- 30 秒重連寬限。
+- A 主動結束房間。
+- 拍攝後可自動下載 JPG。
+- Metered Free 20GB credentials API **不帶 `region` query parameter**。
 
-- 修正控制端即時預覽沒有畫面的問題：建立 WebRTC offer 時先以實際相機 track 建立 video receiver，連線完成後移除 track；只有使用者要求預覽時才重新掛載 10 秒。
-- A 端新增「拍攝後自動下載 JPG」選項，預設開啟並記住偏好。瀏覽器仍可能要求允許多檔下載；照片會儲存在瀏覽器下載位置，不保證直接進入手機系統相簿。
+## SBI-P-SDS v3.8 對齊
+
+- ZIP 僅提供 `config-sample.js`，**不含 `config.js`**；更新部署時保留既有正式 `config.js`。
+- Web Version：V0.06；CSS/JS cache-busting 同步為 `?v=0.06`。
+- 首頁頁尾顯示實際 SDS 版本，且「好玩實驗室」連至 P101。
+- 首頁載入 P101 集中式匿名網站分析，Project Code = `P115`。
+- 新增 `privacy.html`。
+- 房間 table 移至 `p115_data` 非公開 schema。
+- Edge Functions 不再直接 table CRUD，改透過 `P115_RoomAction` RPC。
+- RPC 採 `SECURITY INVOKER`，撤除 PUBLIC／anon／authenticated EXECUTE，只授權 service_role。
+- 附 Permissions／HealthCheck／P101 中央登錄 SQL。
+- 附 `docs/identification-review.md` 與 `docs/qa-report.md`。
+- SDG：本版無足夠實質關聯，不標示。
+- WCAG：以 2.2 AA 為改善目標，但在完成人工符合性驗收前不使用正式符合標章。
+- OER／SBI-SC：尚未符合核發／授權條件，不虛報識別。
+
+## 部署順序
+
+### A. 保留正式 config.js
+
+本 ZIP **沒有** `config.js`。請保留 GitHub 現有已正常運作的 `config.js`。
+
+首次部署才把：
+
+`config-sample.js` → 複製為 `config.js`
+
+並填入 Supabase URL 與 publishable/anon key。
+
+### B. Supabase SQL migration
+
+依序執行：
+
+1. `database/01_MigrateRoomsToPrivateSchema.sql`
+2. `database/02_CreateRPC.sql`
+3. `database/03_Permissions.sql`
+4. `database/P115_HealthCheck.sql`（唯讀驗證）
+
+### C. Edge Functions
+
+重新部署：
+
+- `P115-room`
+- `P115-get-turn-credentials`
+
+兩者 Verify JWT 維持 `false`。
+
+Secrets 維持：
+
+- `METERED_APP_NAME`
+- `METERED_API_KEY`
+
+Metered API 正確形式：
+
+`https://<app>.metered.live/api/v1/turn/credentials?apiKey=<key>`
+
+**不要加入 `region=global`。** 若未來升級 Metered 付費方案，再依當時官方規格重新討論區域參數。
+
+### D. P101 中央分析登錄
+
+`database/P115_P101_Analytics_Register.sql` 僅供 **P101 授權管理者** 在中央 Supabase 執行，不得混入 P115 migration。
+
+目前檔案以 GitHub Pages canonical origin：`https://bagilu.github.io` 建立；若正式部署 Origin 改變，請先修改再執行。
+
+### E. 實機驗收
+
+至少測試：
+
+1. A 啟動相機 → 建立房間 → B 掃 QR。
+2. 一般模式確認可直連；嚴格網路確認必要時自動 TURN。
+3. 強制 TURN 測試仍可成功。
+4. 10 秒預覽與延長 10 秒。
+5. 單張遠端拍攝。
+6. 間隔 10 秒 × 3 張，確認第一張在第 10 秒後拍、逐張回報、完成自停。
+7. 間隔拍攝中由 B 停止；另測由 A 停止。
+8. 自動下載 JPG 與手動下載備援。
+9. P101 後台確認 P115 首頁事件；中央分析失敗時 P115 主功能仍正常。
+
+## 檔案結構
+
+```text
+P115_RemoteShot_V0_06/
+├── index.html
+├── controller.html
+├── privacy.html
+├── styles.css
+├── camera.js
+├── controller.js
+├── webrtc-utils.js
+├── config-sample.js
+├── README.md
+├── database/
+│   ├── 01_MigrateRoomsToPrivateSchema.sql
+│   ├── 02_CreateRPC.sql
+│   ├── 03_Permissions.sql
+│   ├── P115_HealthCheck.sql
+│   ├── P115_P101_Analytics_Register.sql
+│   └── README.md
+├── docs/
+│   ├── identification-review.md
+│   └── qa-report.md
+└── supabase/
+    ├── config.toml
+    └── functions/
+        ├── P115-room/index.ts
+        └── P115-get-turn-credentials/index.ts
+```

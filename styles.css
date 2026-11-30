@@ -115,3 +115,21 @@ footer p { margin-bottom: 0; }
 .preview-countdown { min-width: 76px; color: var(--warning); font-size: .9rem; text-align: right; }
 .preview-active .preview-actions { grid-template-columns: minmax(0, 1fr) auto; }
 footer .institution-line { margin-bottom: .35rem; }
+
+
+/* V0.06 interval capture */
+h3 { margin: 0; font-size: 1rem; }
+.compact-heading { margin-bottom: 10px; }
+.interval-card { width: 100%; margin-top: 18px; padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: #f9fafb; }
+.interval-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.interval-fields label { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: .9rem; }
+.interval-fields input { width: 92px; min-height: 42px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: white; color: var(--text); font: inherit; text-align: center; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { min-height: 36px; padding: 6px 11px; border: 1px solid var(--border); border-radius: 999px; background: white; color: var(--text); cursor: pointer; }
+.interval-progress, .interval-status { margin-top: 12px; padding: 12px; border-radius: 12px; background: #ecfdf5; color: #065f46; }
+.interval-progress { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.interval-status div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.interval-status p { margin: 8px 0 10px; }
+.technical-card code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+footer a { color: inherit; }
+@media (max-width: 480px) { .interval-fields { grid-template-columns: 1fr; } .interval-progress { align-items: flex-start; flex-direction: column; } }

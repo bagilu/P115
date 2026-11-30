@@ -15,6 +15,14 @@ const previewPlaceholder = document.querySelector("#previewPlaceholder");
 const previewButton = document.querySelector("#previewButton");
 const extendPreviewButton = document.querySelector("#extendPreviewButton");
 const previewCountdown = document.querySelector("#previewCountdown");
+const intervalSecondsInput = document.querySelector("#intervalSeconds");
+const intervalCountInput = document.querySelector("#intervalCount");
+const startIntervalButton = document.querySelector("#startIntervalButton");
+const stopIntervalButton = document.querySelector("#stopIntervalButton");
+const intervalProgressPanel = document.querySelector("#intervalProgressPanel");
+const intervalProgressText = document.querySelector("#intervalProgressText");
+const intervalCountdownText = document.querySelector("#intervalCountdownText");
+const intervalPresetButtons = [...document.querySelectorAll(".interval-preset")];
 
 const params = new URLSearchParams(location.search);
 const roomId = params.get("room")?.toUpperCase() || "";
@@ -33,6 +41,9 @@ let activeIceConfig = null;
 let heartbeatTimer = null;
 let previewCountdownTimer = null;
 let previewExpiresAt = 0;
+let intervalActive = false;
+let intervalNextAt = 0;
+let intervalCountdownTimer = null;
 
 function randomHex(bytes) {
   const values = new Uint8Array(bytes);
@@ -53,7 +64,7 @@ function setCaptureMessage(message, kind = "normal") {
   if (["success", "error"].includes(kind)) captureResult.classList.add(kind);
 }
 async function callRoomApi(action, extra = {}) {
-  const response=await fetch(`${cfg.SUPABASE_URL}/functions/v1/${cfg.ROOM_FUNCTION_NAME}`,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.SUPABASE_PUBLISHABLE_KEY,"Authorization":`Bearer ${cfg.SUPABASE_PUBLISHABLE_KEY}`},body:JSON.stringify({action,roomId,token:roomToken,controllerId,...extra})});
+  const response=await fetch(`${cfg.SUPABASE_URL}/functions/v1/${cfg.ROOM_FUNCTION_NAME}`,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,roomId,token:roomToken,controllerId,...extra})});
   const body=await response.json().catch(()=>({}));
   if(!response.ok) throw new Error(body.error||`房間服務回應 ${response.status}`);
   return body;
@@ -144,6 +155,7 @@ function configureControlChannel(channel) {
   channel.onopen = () => {
     remoteShutterButton.disabled = false;
     previewButton.disabled = false;
+    startIntervalButton.disabled = false;
     setCaptureMessage("可以開始遠端拍攝");
     setState("遠端快門已連線。", "已連線", "badge-connected");
   };
@@ -159,6 +171,15 @@ function configureControlChannel(channel) {
     } else if (msg.type === "preview-error") {
       updatePreviewState(false, 0);
       setCaptureMessage(`預覽失敗：${msg.message || "未知錯誤"}`, "error");
+    } else if (msg.type === "interval-state") {
+      updateIntervalState(Boolean(msg.active), msg);
+    } else if (msg.type === "interval-progress") {
+      remotePhotoCount.textContent = String(msg.photoCount || remotePhotoCount.textContent);
+      updateIntervalProgress(Number(msg.completed || 0), Number(msg.total || 0));
+      setCaptureMessage(`間隔拍攝｜已完成 ${msg.completed} / ${msg.total} 張`, "success");
+    } else if (msg.type === "interval-error") {
+      updateIntervalState(false, msg);
+      setCaptureMessage(`間隔拍攝失敗：${msg.message || "未知錯誤"}`, "error");
     } else if (msg.type === "capture-result") {
       capturePending = false;
       remoteShutterButton.disabled = false;
@@ -175,6 +196,59 @@ function configureControlChannel(channel) {
     setState("DataChannel 已關閉。", "中斷", "badge-error");
   };
 }
+function readIntervalSettings() {
+  const intervalSeconds = Math.round(Number(intervalSecondsInput.value));
+  const count = Math.round(Number(intervalCountInput.value));
+  if (!Number.isFinite(intervalSeconds) || intervalSeconds < 5 || intervalSeconds > 3600) throw new Error("間隔須為 5～3600 秒");
+  if (!Number.isFinite(count) || count < 2 || count > 100) throw new Error("張數須為 2～100 張");
+  return { intervalSeconds, count };
+}
+function startIntervalCaptureRemote() {
+  if (controlChannel?.readyState !== "open" || intervalActive) return;
+  try {
+    const settings = readIntervalSettings();
+    const requestId = crypto.randomUUID?.() || randomHex(12);
+    controlChannel.send(JSON.stringify({ type: "interval-start", requestId, ...settings }));
+    startIntervalButton.disabled = true;
+    setCaptureMessage(`已送出間隔拍攝設定：每 ${settings.intervalSeconds} 秒，共 ${settings.count} 張。第一張將在 ${settings.intervalSeconds} 秒後拍攝。`);
+  } catch (error) {
+    setCaptureMessage(error.message, "error");
+  }
+}
+function stopIntervalCaptureRemote() {
+  if (controlChannel?.readyState !== "open") return;
+  controlChannel.send(JSON.stringify({ type: "interval-stop" }));
+  stopIntervalButton.disabled = true;
+  setCaptureMessage("已送出停止間隔拍攝指令……");
+}
+function updateIntervalProgress(completed, total) {
+  intervalProgressText.textContent = `${completed} / ${total} 張`;
+}
+function updateIntervalState(active, msg = {}) {
+  intervalActive = active;
+  clearInterval(intervalCountdownTimer);
+  intervalCountdownTimer = null;
+  startIntervalButton.classList.toggle("hidden", active);
+  stopIntervalButton.classList.toggle("hidden", !active);
+  startIntervalButton.disabled = active || controlChannel?.readyState !== "open";
+  stopIntervalButton.disabled = !active;
+  intervalProgressPanel.classList.toggle("hidden", !active && !Number(msg.completed));
+  const completed = Number(msg.completed || 0), total = Number(msg.total || 0);
+  updateIntervalProgress(completed, total);
+  intervalNextAt = active ? Number(msg.nextAt || 0) : 0;
+  if (!active) {
+    intervalCountdownText.textContent = msg.reason === "completed" ? "間隔拍攝已完成" : "間隔拍攝已停止";
+    return;
+  }
+  intervalProgressPanel.classList.remove("hidden");
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((intervalNextAt - Date.now()) / 1000));
+    intervalCountdownText.textContent = `下一張：${left} 秒後`;
+  };
+  tick();
+  intervalCountdownTimer = setInterval(tick, 250);
+}
+
 function sendPreviewRequest(type) {
   if (controlChannel?.readyState !== "open") return;
   controlChannel.send(JSON.stringify({ type }));
@@ -261,6 +335,13 @@ function cleanupPeerConnection() {
   remoteShutterButton.disabled = true;
   previewButton.disabled = true;
   extendPreviewButton.disabled = true;
+  clearInterval(intervalCountdownTimer);
+  intervalCountdownTimer = null;
+  intervalActive = false;
+  startIntervalButton.disabled = true;
+  stopIntervalButton.disabled = true;
+  stopIntervalButton.classList.add("hidden");
+  startIntervalButton.classList.remove("hidden");
 }
 async function disconnect() {
   clearInterval(heartbeatTimer);
@@ -277,6 +358,9 @@ async function disconnect() {
 remoteShutterButton.addEventListener("click", sendCapture);
 previewButton.addEventListener("click", () => sendPreviewRequest("preview-start"));
 extendPreviewButton.addEventListener("click", () => sendPreviewRequest("preview-extend"));
+startIntervalButton.addEventListener("click", startIntervalCaptureRemote);
+stopIntervalButton.addEventListener("click", stopIntervalCaptureRemote);
+intervalPresetButtons.forEach((button) => button.addEventListener("click", () => { intervalSecondsInput.value = button.dataset.seconds; }));
 disconnectButton.addEventListener("click", disconnect);
 window.addEventListener("pagehide", disconnect);
 connect();
