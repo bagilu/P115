@@ -79,11 +79,11 @@ function setRoomState(message, badgeText, badgeClass) {
   connectionBadge.className = `badge ${badgeClass}`;
 }
 function updateControls(cameraActive) {
-  startCameraButton.disabled = cameraActive;
+  if (startCameraButton) startCameraButton.disabled = cameraActive;
   stopCameraButton.disabled = !cameraActive;
   switchCameraButton.disabled = !cameraActive;
   captureButton.disabled = !cameraActive;
-  createRoomButton.disabled = !cameraActive || !isConfigured() || Boolean(signalChannel);
+  createRoomButton.disabled = !isConfigured() || Boolean(signalChannel);
 }
 function stopMediaTracks() {
   if (!mediaStream) return;
@@ -97,7 +97,7 @@ async function startCamera() {
     return;
   }
   setStatus("正在啟動相機……");
-  startCameraButton.disabled = true;
+  if (startCameraButton) startCameraButton.disabled = true;
   stopMediaTracks();
   try {
     mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -543,7 +543,7 @@ async function copyControllerLink() {
   }
 }
 
-startCameraButton.addEventListener("click", startCamera);
+startCameraButton?.addEventListener("click", startCamera);
 stopCameraButton.addEventListener("click", stopCamera);
 switchCameraButton.addEventListener("click", switchCamera);
 if (autoSaveToggle) {
@@ -557,9 +557,19 @@ if (autoSaveToggle) {
 captureButton.addEventListener("click", async () => { try { await capturePhoto("local"); } catch (e) { setStatus(e.message, "error"); } });
 discardButton.addEventListener("click", discardPhoto);
 stopIntervalCameraButton?.addEventListener("click", () => stopIntervalCapture("local-stop"));
-createRoomButton.addEventListener("click", createRoom);
+async function prepareCameraAndCreateRoom() {
+  if (!mediaStream) {
+    await startCamera();
+    if (!mediaStream) return;
+  }
+  await createRoom();
+}
+createRoomButton.addEventListener("click", prepareCameraAndCreateRoom);
 closeRoomButton.addEventListener("click", closeRoom);
-if (forceTurnRow) forceTurnRow.classList.toggle("hidden", !cfg.ENABLE_FORCE_TURN_TEST);
+if (forceTurnRow) {
+  const debugMode = new URLSearchParams(location.search).get("debug") === "1";
+  forceTurnRow.classList.toggle("hidden", !(cfg.ENABLE_FORCE_TURN_TEST && debugMode));
+}
 
 copyLinkButton.addEventListener("click", copyControllerLink);
 
