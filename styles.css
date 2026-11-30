@@ -117,7 +117,7 @@ footer p { margin-bottom: 0; }
 footer .institution-line { margin-bottom: .35rem; }
 
 
-/* V0.06 interval capture */
+/* V0.07 multilingual + interval capture */
 h3 { margin: 0; font-size: 1rem; }
 .compact-heading { margin-bottom: 10px; }
 .interval-card { width: 100%; margin-top: 18px; padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: #f9fafb; }
@@ -132,4 +132,8 @@ h3 { margin: 0; font-size: 1rem; }
 .interval-status p { margin: 8px 0 10px; }
 .technical-card code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 footer a { color: inherit; }
+.language-switcher { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.language-switcher button { min-height:36px; padding:6px 11px; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--text); cursor:pointer; font:inherit; font-size:.86rem; }
+.language-switcher button.active { color:#fff; background:var(--primary); border-color:var(--primary); }
+.language-switcher button:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
 @media (max-width: 480px) { .interval-fields { grid-template-columns: 1fr; } .interval-progress { align-items: flex-start; flex-direction: column; } }
