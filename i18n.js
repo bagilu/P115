@@ -180,18 +180,18 @@ window.P115_I18N = (() => {
       [/^建立配對失敗：/, currentLang === "ja" ? "ペアリング作成に失敗：" : "Pairing failed: "],
       [/^建立房間失敗：/, currentLang === "ja" ? "ペアリング作成に失敗：" : "Pairing failed: "],
       [/^正在建立 Supabase Realtime 房間……$/, currentLang === "ja" ? "Supabase Realtime でペアリングを準備しています…" : "Preparing pairing via Supabase Realtime…"],
-      [/^房間已建立，等待 B 手機掃描。$/, currentLang === "ja" ? "QRコードを表示しました。リモコン側でスキャンしてください。" : "QR Code ready. Scan it with the Remote."],
-      [/^B 已加入，正在建立點對點連線。$/, currentLang === "ja" ? "リモコン側が参加しました。接続を確立しています。" : "Remote joined. Establishing connection."],
+      [/^QR Code 已顯示，等待遙控端掃描。$/, currentLang === "ja" ? "QRコードを表示しました。リモコン側でスキャンしてください。" : "QR Code ready. Scan it with the Remote."],
+      [/^遙控端已加入，正在建立點對點連線。$/, currentLang === "ja" ? "リモコン側が参加しました。接続を確立しています。" : "Remote joined. Establishing connection."],
       [/^遠端快門已連線。$/, currentLang === "ja" ? "リモートシャッターが接続されました。" : "Remote shutter connected."],
-      [/^B 手機現在可以按下遠端快門。$/, currentLang === "ja" ? "リモコン側から撮影できます。" : "The Remote can now take photos."],
-      [/^A 已接受配對，正在建立 WebRTC 連線。$/, currentLang === "ja" ? "カメラ側がペアリングを受け入れました。WebRTC 接続を確立しています。" : "Camera accepted pairing. Establishing WebRTC connection."],
-      [/^此拍攝機已有其他控制手機連線。$/, currentLang === "ja" ? "このカメラ側にはすでに別のリモコン側が接続されています。" : "Another Remote is already connected to this Camera."],
-      [/^已送出快門指令，等待 A 拍攝……$/, currentLang === "ja" ? "撮影指示を送信しました。カメラ側の撮影を待っています…" : "Shutter command sent. Waiting for the Camera…"],
-      [/^未收到拍攝結果，請確認 A 手機仍保持開啟。$/, currentLang === "ja" ? "撮影結果を受信できません。カメラ側の画面が開いているか確認してください。" : "No capture result received. Make sure the Camera page is still open."],
-      [/^A 已結束控制房間。$/, currentLang === "ja" ? "カメラ側が遠隔操作を終了しました。" : "The Camera ended remote control."],
-      [/^拍攝房間已結束$/, currentLang === "ja" ? "遠隔撮影は終了しました" : "Remote shooting ended"],
-      [/^QR Code 缺少房間或配對資訊。$/, currentLang === "ja" ? "QRコードに必要なペアリング情報がありません。" : "The QR Code is missing pairing information."],
-      [/^正在驗證短效房間並取得控制權……$/, currentLang === "ja" ? "ペアリングを確認してリモコン権限を取得しています…" : "Validating pairing and acquiring Remote control…"],
+      [/^遙控端現在可以按下遠端快門。$/, currentLang === "ja" ? "リモコン側から撮影できます。" : "The Remote can now take photos."],
+      [/^鏡頭端已接受配對，正在建立 WebRTC 連線。$/, currentLang === "ja" ? "カメラ側がペアリングを受け入れました。WebRTC 接続を確立しています。" : "Camera accepted pairing. Establishing WebRTC connection."],
+      [/^此鏡頭端已有其他遙控端連線。$/, currentLang === "ja" ? "このカメラ側にはすでに別のリモコン側が接続されています。" : "Another Remote is already connected to this Camera."],
+      [/^已送出快門指令，等待鏡頭端拍攝……$/, currentLang === "ja" ? "撮影指示を送信しました。カメラ側の撮影を待っています…" : "Shutter command sent. Waiting for the Camera…"],
+      [/^未收到拍攝結果，請確認鏡頭端仍保持開啟。$/, currentLang === "ja" ? "撮影結果を受信できません。カメラ側の画面が開いているか確認してください。" : "No capture result received. Make sure the Camera page is still open."],
+      [/^鏡頭端已結束遠端控制。$/, currentLang === "ja" ? "カメラ側が遠隔操作を終了しました。" : "The Camera ended remote control."],
+      [/^遠端拍攝已結束$/, currentLang === "ja" ? "遠隔撮影は終了しました" : "Remote shooting ended"],
+      [/^QR Code 缺少必要的配對資訊。$/, currentLang === "ja" ? "QRコードに必要なペアリング情報がありません。" : "The QR Code is missing pairing information."],
+      [/^正在驗證短效配對並取得遙控權限……$/, currentLang === "ja" ? "ペアリングを確認してリモコン権限を取得しています…" : "Validating pairing and acquiring Remote control…"],
       [/^無法加入：/, currentLang === "ja" ? "参加できません：" : "Unable to join: "],
       [/^連線中$/, currentLang === "ja" ? "接続中" : "Connecting"],
       [/^已連線$/, currentLang === "ja" ? "接続済み" : "Connected"],
@@ -240,6 +240,8 @@ window.P115_I18N = (() => {
   }
 
   document.documentElement.lang = currentLang === "ja" ? "ja" : currentLang === "en" ? "en" : "zh-Hant";
+  if (currentLang === "ja") document.title = document.title.replace("遠拍助手 RemoteShot", "遠隔撮影アシスタント RemoteShot").replace("鏡頭端", "カメラ側").replace("遙控端", "リモコン側").replace("使用分析與隱私說明", "利用分析とプライバシー");
+  if (currentLang === "en") document.title = document.title.replace("遠拍助手 RemoteShot", "RemoteShot").replace("鏡頭端", "Camera").replace("遙控端", "Remote").replace("使用分析與隱私說明", "Analytics & Privacy");
   document.addEventListener("DOMContentLoaded", () => {
     setupSwitcher();
     apply(document.body);
