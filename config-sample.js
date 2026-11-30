@@ -1,6 +1,6 @@
 "use strict";
 
-// P115 V0.07 公開前端設定。
+// P115 V0.08 公開前端設定。
 // 只放 Supabase URL 與 Publishable/anon key；Metered API Key 必須放在 Edge Function Secret。
 window.P115_CONFIG = {
   SUPABASE_URL: "https://YOUR_PROJECT_REF.supabase.co",
