@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.06 拍攝端</title>
-  <link rel="stylesheet" href="styles.css?v=0.06">
+  <title>P115 遠拍助手 RemoteShot — V0.07 鏡頭端</title>
+  <link rel="stylesheet" href="styles.css?v=0.07">
 </head>
 <body>
   <main class="app-shell">
@@ -13,36 +13,37 @@
       <p class="eyebrow">P115</p>
       <h1>遠拍助手 <span>RemoteShot</span></h1>
       <p class="subtitle">跨網路雙手機遠端拍攝系統</p>
-      <p class="version">V0.06｜遠端間隔拍攝＋SBI-P-SDS v3.8</p>
+      <p class="version">V0.07｜中英日三語＋鏡頭端／遙控端</p>
+      <nav class="language-switcher" aria-label="Language / 語言 / 言語"><button type="button" data-p115-lang="zh-TW">中文</button><button type="button" data-p115-lang="en">English</button><button type="button" data-p115-lang="ja">日本語</button></nav>
     </header>
 
     <section class="connection-card" aria-labelledby="connection-title">
       <div class="section-heading">
         <div>
-          <h2 id="connection-title">遠端控制房間</h2>
-          <p id="roomStatus" class="status" role="status" aria-live="polite">尚未建立房間</p>
+          <h2 id="connection-title">鏡頭端設定</h2>
+          <p id="roomStatus" class="status" role="status" aria-live="polite">尚未建立配對</p>
         </div>
         <span id="connectionBadge" class="badge badge-idle">未連線</span>
       </div>
 
       <div id="roomIdlePanel">
-        <p class="explanation">先啟動相機，再建立房間。</p>
+        <p class="explanation">先啟動相機，再設為鏡頭端並顯示 QR Code。</p>
         <label class="toggle-row" id="forceTurnRow"><input id="forceTurnToggle" type="checkbox"><span>強制 TURN 測試（僅供驗證）</span></label>
-        <button id="createRoomButton" class="button button-primary button-wide" type="button" disabled>建立控制房間</button>
+        <button id="createRoomButton" class="button button-primary button-wide" type="button" disabled>設為鏡頭端並顯示 QR Code</button>
       </div>
 
       <div id="roomActivePanel" class="hidden">
         <div class="qr-layout">
-          <div id="qrCode" class="qr-code" aria-label="控制端配對 QR Code"></div>
+          <div id="qrCode" class="qr-code" aria-label="掃描以設為遙控端"></div>
           <div class="room-details">
-            <p class="detail-label">房間代碼</p>
+            <p class="detail-label">配對代碼</p>
             <p id="roomCode" class="room-code">—</p>
-            <p id="joinHint" class="small-note">等待控制手機掃描……</p><p class="small-note">QR Code 有效時間：<strong id="roomCountdown">05:00</strong></p>
+            <p id="joinHint" class="small-note">等待遙控端掃描……</p><p class="small-note">QR Code 有效時間：<strong id="roomCountdown">05:00</strong></p>
             <p class="connection-path">連線路徑：<strong id="connectionPath">尚未建立</strong></p>
-            <button id="copyLinkButton" class="button button-secondary" type="button">複製控制網址</button>
+            <button id="copyLinkButton" class="button button-secondary" type="button">複製遙控端連結</button>
           </div>
         </div>
-        <button id="closeRoomButton" class="button button-danger button-wide" type="button">結束控制房間</button>
+        <button id="closeRoomButton" class="button button-danger button-wide" type="button">結束遠端控制</button>
       </div>
     </section>
 
@@ -91,28 +92,29 @@
         <a id="downloadLink" class="button button-primary" download>下載 JPG</a>
         <button id="discardButton" class="button button-secondary" type="button">清除照片</button>
       </div>
-      <p class="save-note">照片只保留在 A 手機；勾選自動下載時，每次拍攝後會嘗試儲存至瀏覽器的下載位置。部分手機瀏覽器可能要求允許多檔下載。照片不會上傳至 Supabase。</p>
+      <p class="save-note">照片只保留在鏡頭端；勾選自動下載時，每次拍攝後會嘗試儲存至瀏覽器的下載位置。部分手機瀏覽器可能要求允許多檔下載。照片不會上傳至 Supabase。</p>
     </section>
 
     <canvas id="captureCanvas" hidden></canvas>
     <section class="technical-card" aria-labelledby="technical-title">
       <h2 id="technical-title">技術文件</h2>
-      <p>一般模式優先使用 WebRTC 直接連線；嚴格網路環境下自動改用 Metered TURN。即時預覽每次 10 秒，可延長 10 秒；間隔拍攝由 A 鏡頭機本地計時，B 只送出一次設定，因此不依賴每張照片都重新傳送遠端指令。</p>
-      <p>房間由 Supabase Edge Functions 管理，QR Code 五分鐘內有效，同一房間僅允許一台 B 快門機；照片不會上傳至 Supabase 或 Metered。Metered Free 20GB credentials API 不帶 <code>region</code> 參數。</p>
+      <p>一般模式優先使用 WebRTC 直接連線；嚴格網路環境下自動改用 Metered TURN。即時預覽每次 10 秒，可延長 10 秒；間隔拍攝由鏡頭端本地計時，遙控端只送出一次設定，因此不依賴每張照片都重新傳送遠端指令。</p>
+      <p>配對由 Supabase Edge Functions 管理，QR Code 五分鐘內有效，同一配對僅允許一台遙控端；照片不會上傳至 Supabase 或 Metered。Metered Free 20GB credentials API 不帶 <code>region</code> 參數。</p>
       <p>公共價值與數位治理：本版以 WCAG 2.2 AA 為改善目標；SDG、OER 與 SBI-SC 依 v3.8 採「有證據才標示」，本版不宣稱尚未完成驗收的識別。<a href="privacy.html">使用分析與隱私說明</a></p>
     </section>
 
     <footer>
-      <p class="institution-line"><strong>慈濟大學</strong>｜<strong>經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室（SBI Lab）</a> · Web Version V0.06 · SBI-P-SDS v3.8</p>
+      <p class="institution-line"><strong>慈濟大學</strong>｜<strong>經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室（SBI Lab）</a> · Web Version V0.07 · SBI-P-SDS v3.8</p>
       <p>學生作品 · P115 RemoteShot</p>
     </footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="config.js?v=0.06"></script>
-  <script src="webrtc-utils.js?v=0.06"></script>
-  <script src="camera.js?v=0.06" defer></script>
+  <script src="config.js?v=0.07"></script>
+  <script src="webrtc-utils.js?v=0.07"></script>
+  <script src="i18n.js?v=0.07"></script>
+  <script src="camera.js?v=0.07" defer></script>
   <!-- SBI-P-SDS v3.8 · P101 Centralized Web Analytics -->
   <script defer
     src="https://tcubmdsbilab.github.io/P101/analytics/v0.1/analytics.js"
