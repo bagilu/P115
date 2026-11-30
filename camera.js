@@ -257,12 +257,13 @@ function showRoom() {
   controllerUrl.searchParams.set("room", roomId);
   controllerUrl.searchParams.set("token", roomToken);
   controllerUrl.searchParams.set("relay", forceRelay ? "1" : "0");
+  controllerUrl.searchParams.set("lang", window.P115_I18N?.currentLang || "zh-TW");
   qrCodeElement.replaceChildren();
   new QRCode(qrCodeElement, { text: controllerUrl.href, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
   roomCodeElement.textContent = roomId;
   roomIdlePanel.classList.add("hidden");
   roomActivePanel.classList.remove("hidden");
-  setRoomState("房間已建立，等待 B 手機掃描。", "等待掃描", "badge-waiting");
+  setRoomState("QR Code 已顯示，等待遙控端掃描。", "等待掃描", "badge-waiting");
   updateControls(Boolean(mediaStream));
 }
 async function handleJoinRequest(message) {
@@ -275,8 +276,8 @@ async function handleJoinRequest(message) {
   try { await callRoomApi("heartbeat", { controllerId: payload.controllerId }); } catch(error) { await broadcast("join-rejected", { target: payload.controllerId, reason: error.message }); return; }
   controllerId = payload.controllerId;
   startHeartbeat();
-  joinHint.textContent = "控制手機已加入，正在建立 WebRTC DataChannel……";
-  setRoomState("B 已加入，正在建立點對點連線。", "連線中", "badge-waiting");
+  joinHint.textContent = "遙控端已加入，正在建立 WebRTC DataChannel……";
+  setRoomState("遙控端已加入，正在建立點對點連線。", "連線中", "badge-waiting");
   await broadcast("join-accepted", { target: controllerId, cameraId: roomId });
   await startPeerConnection();
 }
@@ -301,7 +302,7 @@ async function startPeerConnection() {
     const state = peerConnection?.connectionState;
     if (state === "connected") {
       setRoomState("遠端快門已連線。", "已連線", "badge-connected");
-      joinHint.textContent = "B 手機現在可以按下遠端快門。";
+      joinHint.textContent = "遙控端現在可以按下遠端快門。";
       updateConnectionPath();
       if (previewPrimed) {
         previewPrimed = false;
@@ -486,7 +487,7 @@ function handleControllerLeft(message) {
   clearInterval(heartbeatTimer);
   joinHint.textContent = "控制手機暫時離線，30 秒內保留同一裝置重連權。";
   setRoomState("等待原控制手機重新連線。", "重連中", "badge-waiting");
-  setTimeout(() => { if (!controllerId && signalChannel) { joinHint.textContent = "重連期限已結束，可由控制手機重新掃描加入。"; setRoomState("房間仍開啟，等待 B 手機加入。", "等待掃描", "badge-waiting"); } }, 30000);
+  setTimeout(() => { if (!controllerId && signalChannel) { joinHint.textContent = "重連期限已結束，可由遙控端重新掃描加入。"; setRoomState("配對仍有效，等待遙控端加入。", "等待掃描", "badge-waiting"); } }, 30000);
 }
 async function updateConnectionPath() {
   try {
@@ -528,7 +529,7 @@ async function closeRoom() {
   qrCodeElement.replaceChildren();
   roomActivePanel.classList.add("hidden");
   roomIdlePanel.classList.remove("hidden");
-  setRoomState("尚未建立房間", "未連線", "badge-idle");
+  setRoomState("尚未建立配對", "未連線", "badge-idle");
   connectionPath.textContent = "尚未建立";
   updateControls(Boolean(mediaStream));
 }
@@ -536,9 +537,9 @@ async function copyControllerLink() {
   if (!controllerUrl) return;
   try {
     await navigator.clipboard.writeText(controllerUrl.href);
-    joinHint.textContent = "控制網址已複製。";
+    joinHint.textContent = "遙控端連結已複製。";
   } catch {
-    window.prompt("請複製控制網址：", controllerUrl.href);
+    window.prompt("請複製遙控端連結：", controllerUrl.href);
   }
 }
 
