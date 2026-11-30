@@ -1,10 +1,10 @@
-# P115 遠拍助手 RemoteShot V0.08
+# P115 遠拍助手 RemoteShot V0.081
 
 SDS：**SBI-P-SDS v3.8**
 
 ## 本版重點
 
-### 0. V0.08 首頁與鏡頭端簡化\n\n- `index.html` 改為中英日三語專題簡介首頁，包含用途、操作步驟、主要技術與首頁示意圖。\n- 原鏡頭端操作頁移至 `camera.html`。\n- 首頁選擇的語言透過 localStorage 與 `lang` 參數延續到鏡頭端，QR Code 再延續到遙控端。\n- 「啟動相機」不再是獨立步驟；按「設為鏡頭端並顯示 QR Code」會自動取得相機權限、啟動相機並建立配對。\n- 強制 TURN 測試從一般介面隱藏，僅 `camera.html?debug=1` 顯示。\n- 鏡頭端首頁說明加入「建議搭配腳架使用」。\n\n### 1. 中英日三語與介面命名
+### 0. V0.081 首頁與鏡頭端簡化\n\n- `index.html` 改為中英日三語專題簡介首頁，包含用途、操作步驟、主要技術與首頁示意圖。\n- 原鏡頭端操作頁移至 `camera.html`。\n- 首頁選擇的語言透過 localStorage 與 `lang` 參數延續到鏡頭端，QR Code 再延續到遙控端。\n- 「啟動相機」不再是獨立步驟；按「設為鏡頭端並顯示 QR Code」會自動取得相機權限、啟動相機並建立配對。\n- 強制 TURN 測試從一般介面隱藏，僅 `camera.html?debug=1` 顯示。\n- 鏡頭端首頁說明加入「建議搭配腳架使用」。\n\n### 1. 中英日三語與介面命名
 
 - 使用者介面統一採「鏡頭端／遙控端」，不再以 A／B 端作為主要顯示名稱。
 - 鏡頭端主要操作改為「設為鏡頭端並顯示 QR Code」。
@@ -43,7 +43,7 @@ SDS：**SBI-P-SDS v3.8**
 ## SBI-P-SDS v3.8 對齊
 
 - ZIP 僅提供 `config-sample.js`，**不含 `config.js`**；更新部署時保留既有正式 `config.js`。
-- Web Version：V0.08；CSS/JS cache-busting 同步為 `?v=0.08`。
+- Web Version：V0.081；CSS/JS cache-busting 同步為 `?v=0.081`。
 - 首頁頁尾顯示實際 SDS 版本，且「好玩實驗室」連至 P101。
 - 首頁載入 P101 集中式匿名網站分析，Project Code = `P115`。
 - 新增 `privacy.html`。
