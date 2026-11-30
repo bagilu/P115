@@ -21,6 +21,7 @@ const copyLinkButton = document.querySelector("#copyLinkButton");
 const roomIdlePanel = document.querySelector("#roomIdlePanel");
 const roomActivePanel = document.querySelector("#roomActivePanel");
 const roomStatus = document.querySelector("#roomStatus");
+const connectionTitle = document.querySelector("#connection-title");
 const connectionBadge = document.querySelector("#connectionBadge");
 const qrCodeElement = document.querySelector("#qrCode");
 const roomCodeElement = document.querySelector("#roomCode");
@@ -264,6 +265,7 @@ function showRoom() {
   roomCodeElement.textContent = roomId;
   roomIdlePanel.classList.add("hidden");
   roomActivePanel.classList.remove("hidden");
+  if (connectionTitle) connectionTitle.textContent = "鏡頭端已設定";
   setRoomState("QR Code 已顯示，等待遙控端掃描。", "等待掃描", "badge-waiting");
   updateControls(Boolean(mediaStream));
 }
@@ -530,6 +532,7 @@ async function closeRoom() {
   qrCodeElement.replaceChildren();
   roomActivePanel.classList.add("hidden");
   roomIdlePanel.classList.remove("hidden");
+  if (connectionTitle) connectionTitle.textContent = "鏡頭端設定中";
   setRoomState("尚未建立配對", "未連線", "badge-idle");
   connectionPath.textContent = "尚未建立";
   updateControls(Boolean(mediaStream));
