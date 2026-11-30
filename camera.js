@@ -61,7 +61,7 @@ let previewPrimed = false;
 let intervalCaptureActive = false;
 let intervalCaptureTimer = null;
 let intervalUiTimer = null;
-let intervalCapturePlan = null;
+let intervalCapturePlan = null;\nlet autoSetupRunning = false;
 
 function isConfigured() {
   return cfg?.SUPABASE_URL && cfg?.SUPABASE_PUBLISHABLE_KEY &&
@@ -532,6 +532,10 @@ async function closeRoom() {
   setRoomState("尚未建立配對", "未連線", "badge-idle");
   connectionPath.textContent = "尚未建立";
   updateControls(Boolean(mediaStream));
+  if (createRoomButton) {
+    createRoomButton.textContent = "重新建立配對";
+    createRoomButton.classList.remove("hidden");
+  }
 }
 async function copyControllerLink() {
   if (!controllerUrl) return;
@@ -558,11 +562,28 @@ captureButton.addEventListener("click", async () => { try { await capturePhoto("
 discardButton.addEventListener("click", discardPhoto);
 stopIntervalCameraButton?.addEventListener("click", () => stopIntervalCapture("local-stop"));
 async function prepareCameraAndCreateRoom() {
-  if (!mediaStream) {
-    await startCamera();
-    if (!mediaStream) return;
+  if (autoSetupRunning || signalChannel) return;
+  autoSetupRunning = true;
+  createRoomButton?.classList.add("hidden");
+  setRoomState("正在啟動相機並建立配對……", "啟動中", "badge-waiting");
+  try {
+    if (!mediaStream) {
+      await startCamera();
+      if (!mediaStream) {
+        createRoomButton.textContent = "重新嘗試";
+        createRoomButton.classList.remove("hidden");
+        setRoomState("相機尚未啟動，請允許相機權限後重新嘗試。", "需要權限", "badge-error");
+        return;
+      }
+    }
+    await createRoom();
+    if (!signalChannel) {
+      createRoomButton.textContent = "重新嘗試";
+      createRoomButton.classList.remove("hidden");
+    }
+  } finally {
+    autoSetupRunning = false;
   }
-  await createRoom();
 }
 createRoomButton.addEventListener("click", prepareCameraAndCreateRoom);
 closeRoomButton.addEventListener("click", closeRoom);
@@ -573,6 +594,11 @@ if (forceTurnRow) {
 
 copyLinkButton.addEventListener("click", copyControllerLink);
 
-if (!isConfigured()) setRoomState("請先編輯 config.js，填入 Supabase 專案資訊。", "待設定", "badge-error");
+if (!isConfigured()) {
+  setRoomState("請先編輯 config.js，填入 Supabase 專案資訊。", "待設定", "badge-error");
+  createRoomButton?.classList.remove("hidden");
+} else {
+  queueMicrotask(() => prepareCameraAndCreateRoom());
+}
 window.addEventListener("pagehide", () => { stopMediaTracks(); closeRoom(); });
 window.addEventListener("beforeunload", () => { stopMediaTracks(); if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl); });
