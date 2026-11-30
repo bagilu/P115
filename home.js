@@ -4,6 +4,11 @@
   const lang = window.P115_I18N?.currentLang || "zh-TW";
   const dict = {
     en: {
+      "痛點": "Pain Points",
+      "團體照或自拍，總是要麻煩別人": "Group photos and self-portraits often require someone else's help",
+      "想一起入鏡，卻常常需要請路人、朋友或同學幫忙按快門。": "If you want to be in the photo too, you often have to ask a passerby, friend, or classmate to press the shutter.",
+      "活動照片總是不自然": "Event photos often feel unnatural",
+      "有人一直站在相機旁操作，大家容易看鏡頭、擺姿勢。若能自己定時拍攝，就更容易留下自然的互動畫面。": "When someone stays beside the camera, people tend to look at it and pose. Automatic interval shooting makes it easier to capture natural interaction.",
       "專題簡介": "Project Overview",
       "兩支手機的遠端拍攝系統。一支手機作為鏡頭端，另一支手機作為遙控端。除了單張拍照，也可設定間隔拍攝，例如每隔 10 秒拍攝一張。": "A two-phone remote photography system. One phone acts as the Camera and the other as the Remote. In addition to single shots, interval shooting can be configured, for example one photo every 10 seconds.",
       "鏡頭端": "Camera",
@@ -28,6 +33,11 @@
       "已有另一支手機顯示 QR Code？請直接掃描 QR Code，不需從首頁進入。": "Already have a QR Code on another phone? Scan it directly; you do not need to start from this page."
     },
     ja: {
+      "痛點": "課題",
+      "團體照或自拍，總是要麻煩別人": "グループ写真やセルフ撮影では、いつも誰かに頼む必要がある",
+      "想一起入鏡，卻常常需要請路人、朋友或同學幫忙按快門。": "自分も一緒に写りたいのに、通行人や友人、学生にシャッターを押してもらうことがよくあります。",
+      "活動照片總是不自然": "イベント写真が不自然になりやすい",
+      "有人一直站在相機旁操作，大家容易看鏡頭、擺姿勢。若能自己定時拍攝，就更容易留下自然的互動畫面。": "誰かがカメラのそばで操作していると、参加者はカメラを意識してポーズを取りがちです。インターバル撮影なら、より自然なやり取りを残しやすくなります。",
       "專題簡介": "プロジェクト概要",
       "兩支手機的遠端拍攝系統。一支手機作為鏡頭端，另一支手機作為遙控端。除了單張拍照，也可設定間隔拍攝，例如每隔 10 秒拍攝一張。": "2台のスマートフォンを使う遠隔撮影システムです。1台をカメラ側、もう1台をリモコン側として使用します。1枚撮影だけでなく、たとえば10秒ごとに1枚撮影するインターバル撮影も設定できます。",
       "鏡頭端": "カメラ側",
