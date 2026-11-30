@@ -1,7 +1,7 @@
-# P115 V0.08 · SBI-P-SDS v3.8 QA Report
+# P115 V0.081 · SBI-P-SDS v3.8 QA Report
 
 - Project Code：P115
-- Web Version：V0.08
+- Web Version：V0.081
 - SDS Version：3.8
 - Date：2026-11-30
 - Commit SHA：N/A（ZIP 交付階段）
@@ -22,7 +22,7 @@
 | QA-12 config/secret | PASS | ZIP 僅 `config-sample.js`，不含正式 `config.js` |
 | QA-13 SQL 專案邊界 | PASS | 僅 P115 schema/table/RPC；P101 登錄 SQL 明列為中央治理例外 |
 | QA-14 既有交付規範 | PASS | README / database / docs / 前端齊全 |
-| QA-15 Web Version/cache busting | PASS | local CSS/JS 使用 `?v=0.08` |
+| QA-15 Web Version/cache busting | PASS | local CSS/JS 使用 `?v=0.081` |
 | QA-16 頁尾版本識別 | PASS | 慈濟大學｜經營管理學系｜好玩實驗室 · Web Version · SDS |
 | QA-17～23 海報 | N/A | 本 ZIP 為網站改版，非本次海報交付 |
 | QA-24 好玩實驗室連結 | PASS | 指向 P101，為實際 `<a href>` |
