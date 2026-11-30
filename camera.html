@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.081 鏡頭端</title>
-  <link rel="stylesheet" href="styles.css?v=0.081">
+  <title>P115 遠拍助手 RemoteShot — V0.082 鏡頭端</title>
+  <link rel="stylesheet" href="styles.css?v=0.082">
 </head>
 <body>
   <main class="app-shell">
@@ -13,7 +13,7 @@
       <p class="eyebrow">P115</p>
       <h1>遠拍助手 <span>RemoteShot</span></h1>
       <p class="subtitle">跨網路雙手機遠端拍攝系統</p>
-      <p class="version">V0.081｜鏡頭端</p>
+      <p class="version">V0.082｜鏡頭端</p>
       <nav class="language-switcher" aria-label="Language / 語言 / 言語"><button type="button" data-p115-lang="zh-TW">中文</button><button type="button" data-p115-lang="en">English</button><button type="button" data-p115-lang="ja">日本語</button></nav>
     </header>
 
@@ -27,9 +27,9 @@
       </div>
 
       <div id="roomIdlePanel">
-        <p class="explanation">按下按鈕後，系統會自動啟動相機並顯示 QR Code。</p>
+        <p class="explanation">正在啟動鏡頭端並建立配對，請允許瀏覽器使用相機。</p>
         <label class="toggle-row hidden" id="forceTurnRow"><input id="forceTurnToggle" type="checkbox"><span>強制 TURN 測試（僅供驗證）</span></label>
-        <button id="createRoomButton" class="button button-primary button-wide" type="button">設為鏡頭端並顯示 QR Code</button>
+        <button id="createRoomButton" class="button button-primary button-wide hidden" type="button">重新嘗試</button>
       </div>
 
       <div id="roomActivePanel" class="hidden">
@@ -60,7 +60,7 @@
         <video id="cameraVideo" autoplay playsinline muted></video>
         <div id="cameraPlaceholder" class="camera-placeholder">
           <span class="camera-icon" aria-hidden="true">◎</span>
-          <p>按下「設為鏡頭端並顯示 QR Code」並允許相機權限</p>
+          <p>正在啟動相機，請允許相機權限……</p>
         </div>
         <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
       </div>
@@ -104,17 +104,17 @@
     </section>
 
     <footer>
-      <p class="institution-line"><strong>慈濟大學</strong>｜<strong>經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室（SBI Lab）</a> · Web Version V0.081 · SBI-P-SDS v3.8</p>
+      <p class="institution-line"><strong>慈濟大學</strong>｜<strong>經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室（SBI Lab）</a> · Web Version V0.082 · SBI-P-SDS v3.8</p>
       <p>學生作品 · P115 RemoteShot</p>
     </footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="config.js?v=0.081"></script>
-  <script src="webrtc-utils.js?v=0.081"></script>
-  <script src="i18n.js?v=0.081"></script>
-  <script src="camera.js?v=0.081" defer></script>
+  <script src="config.js?v=0.082"></script>
+  <script src="webrtc-utils.js?v=0.082"></script>
+  <script src="i18n.js?v=0.082"></script>
+  <script src="camera.js?v=0.082" defer></script>
   <!-- P101 analytics is loaded on index.html only -->
 </body>
 </html>
