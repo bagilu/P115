@@ -3,118 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.07 鏡頭端</title>
-  <link rel="stylesheet" href="styles.css?v=0.07">
+  <meta name="theme-color" content="#f8fafc">
+  <title>P115 遠拍助手 RemoteShot — V0.08</title>
+  <link rel="stylesheet" href="styles.css?v=0.08">
 </head>
-<body>
-  <main class="app-shell">
-    <header class="app-header">
-      <p class="eyebrow">P115</p>
-      <h1>遠拍助手 <span>RemoteShot</span></h1>
-      <p class="subtitle">跨網路雙手機遠端拍攝系統</p>
-      <p class="version">V0.07｜中英日三語＋鏡頭端／遙控端</p>
-      <nav class="language-switcher" aria-label="Language / 語言 / 言語"><button type="button" data-p115-lang="zh-TW">中文</button><button type="button" data-p115-lang="en">English</button><button type="button" data-p115-lang="ja">日本語</button></nav>
+<body class="home-page">
+  <main class="home-shell">
+    <header class="home-header">
+      <div>
+        <p class="eyebrow">P115</p>
+        <h1>遠拍助手 <span>RemoteShot</span></h1>
+        <p class="subtitle">跨網路雙手機遠端拍攝系統</p>
+        <p class="version">Web Version V0.08 · SBI-P-SDS v3.8</p>
+      </div>
+      <nav class="language-switcher" aria-label="Language / 語言 / 言語">
+        <button type="button" data-p115-lang="zh-TW">中文</button>
+        <button type="button" data-p115-lang="en">English</button>
+        <button type="button" data-p115-lang="ja">日本語</button>
+      </nav>
     </header>
 
-    <section class="connection-card" aria-labelledby="connection-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="connection-title">鏡頭端設定</h2>
-          <p id="roomStatus" class="status" role="status" aria-live="polite">尚未建立配對</p>
-        </div>
-        <span id="connectionBadge" class="badge badge-idle">未連線</span>
-      </div>
+    <section class="home-hero">
+      <img src="assets/p115-home-illustration.jpg" alt="鏡頭端與遙控端以 QR Code 配對進行遠端拍攝的示意圖">
+    </section>
 
-      <div id="roomIdlePanel">
-        <p class="explanation">先啟動相機，再設為鏡頭端並顯示 QR Code。</p>
-        <label class="toggle-row" id="forceTurnRow"><input id="forceTurnToggle" type="checkbox"><span>強制 TURN 測試（僅供驗證）</span></label>
-        <button id="createRoomButton" class="button button-primary button-wide" type="button" disabled>設為鏡頭端並顯示 QR Code</button>
-      </div>
-
-      <div id="roomActivePanel" class="hidden">
-        <div class="qr-layout">
-          <div id="qrCode" class="qr-code" aria-label="掃描以設為遙控端"></div>
-          <div class="room-details">
-            <p class="detail-label">配對代碼</p>
-            <p id="roomCode" class="room-code">—</p>
-            <p id="joinHint" class="small-note">等待遙控端掃描……</p><p class="small-note">QR Code 有效時間：<strong id="roomCountdown">05:00</strong></p>
-            <p class="connection-path">連線路徑：<strong id="connectionPath">尚未建立</strong></p>
-            <button id="copyLinkButton" class="button button-secondary" type="button">複製遙控端連結</button>
-          </div>
-        </div>
-        <button id="closeRoomButton" class="button button-danger button-wide" type="button">結束遠端控制</button>
+    <section class="home-intro home-card">
+      <h2>專題簡介</h2>
+      <p>兩支手機的遠端拍攝系統。一支手機作為<strong>鏡頭端</strong>，另一支手機作為<strong>遙控端</strong>。除了單張拍照，也可設定<strong>間隔拍攝</strong>，例如每隔 10 秒拍攝一張。</p>
+      <div class="role-grid">
+        <article>
+          <h3>鏡頭端</h3>
+          <p>放置在拍攝位置，負責真正拍照，<strong>建議搭配腳架使用。</strong></p>
+        </article>
+        <article>
+          <h3>遙控端</h3>
+          <p>拿在手上，負責遠端快門、10 秒即時預覽與間隔拍攝設定。</p>
+        </article>
       </div>
     </section>
 
-    <section class="camera-card" aria-labelledby="camera-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="camera-title">拍攝畫面</h2>
-          <p id="statusText" class="status" role="status" aria-live="polite">尚未啟動相機</p>
-        </div>
-        <button id="switchCameraButton" class="button button-secondary" type="button" disabled>切換鏡頭</button>
-      </div>
-
-      <div class="viewfinder" id="viewfinder">
-        <video id="cameraVideo" autoplay playsinline muted></video>
-        <div id="cameraPlaceholder" class="camera-placeholder">
-          <span class="camera-icon" aria-hidden="true">◎</span>
-          <p>按下「啟動相機」並允許相機權限</p>
-        </div>
-        <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
-      </div>
-
-      <label class="toggle-row"><input id="autoSaveToggle" type="checkbox" checked><span>拍攝後自動下載 JPG（儲存至瀏覽器下載位置）</span></label>
-
-      <div class="controls">
-        <button id="startCameraButton" class="button button-primary" type="button">啟動相機</button>
-        <button id="captureButton" class="shutter-button" type="button" aria-label="拍照" disabled><span></span></button>
-        <button id="stopCameraButton" class="button button-secondary" type="button" disabled>關閉相機</button>
-      </div>
-
-      <div id="intervalStatusPanel" class="interval-status hidden" aria-live="polite">
-        <div><strong>間隔拍攝中</strong><span id="intervalCameraProgress">0 / 0 張</span></div>
-        <p id="intervalCameraCountdown">等待下一張……</p>
-        <button id="stopIntervalCameraButton" class="button button-danger button-wide" type="button">停止間隔拍攝</button>
+    <section class="home-card">
+      <h2>用途</h2>
+      <div class="feature-grid">
+        <article><span aria-hidden="true">👥</span><strong>團體拍照</strong><p>讓原本負責拍照的人也能一起入鏡。</p></article>
+        <article><span aria-hidden="true">🤳</span><strong>自拍</strong><p>手機放遠一點，也能從另一支手機控制快門。</p></article>
+        <article><span aria-hidden="true">🎬</span><strong>自然記錄</strong><p>拍攝會議、課堂或活動較自然的現場氣氛。</p></article>
       </div>
     </section>
 
-    <section id="photoSection" class="photo-card hidden" aria-labelledby="photo-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="photo-title">最近拍攝</h2>
-          <p id="photoInfo" class="status"></p>
-        </div>
-      </div>
-      <img id="capturedPhoto" alt="最近拍攝的照片預覽">
-      <div class="photo-actions">
-        <a id="downloadLink" class="button button-primary" download>下載 JPG</a>
-        <button id="discardButton" class="button button-secondary" type="button">清除照片</button>
-      </div>
-      <p class="save-note">照片只保留在鏡頭端；勾選自動下載時，每次拍攝後會嘗試儲存至瀏覽器的下載位置。部分手機瀏覽器可能要求允許多檔下載。照片不會上傳至 Supabase。</p>
+    <section class="home-card">
+      <h2>操作步驟</h2>
+      <ol class="steps">
+        <li><span>1</span><div><strong>第一支手機：鏡頭端</strong><p>進入本系統後，按「設為鏡頭端並顯示 QR Code」。系統會自動啟動相機並產生 QR Code。</p></div></li>
+        <li><span>2</span><div><strong>第二支手機：遙控端</strong><p>掃描第一支手機顯示的 QR Code，即可開始遠端預覽、拍照或設定間隔拍攝。</p></div></li>
+      </ol>
     </section>
 
-    <canvas id="captureCanvas" hidden></canvas>
-    <section class="technical-card" aria-labelledby="technical-title">
-      <h2 id="technical-title">技術文件</h2>
-      <p>一般模式優先使用 WebRTC 直接連線；嚴格網路環境下自動改用 Metered TURN。即時預覽每次 10 秒，可延長 10 秒；間隔拍攝由鏡頭端本地計時，遙控端只送出一次設定，因此不依賴每張照片都重新傳送遠端指令。</p>
-      <p>配對由 Supabase Edge Functions 管理，QR Code 五分鐘內有效，同一配對僅允許一台遙控端；照片不會上傳至 Supabase 或 Metered。Metered Free 20GB credentials API 不帶 <code>region</code> 參數。</p>
-      <p>公共價值與數位治理：本版以 WCAG 2.2 AA 為改善目標；SDG、OER 與 SBI-SC 依 v3.8 採「有證據才標示」，本版不宣稱尚未完成驗收的識別。<a href="privacy.html">使用分析與隱私說明</a></p>
+    <section class="home-card technology-card">
+      <h2>主要技術</h2>
+      <div class="tech-list">
+        <span>GitHub Pages</span><span>Supabase Database</span><span>Supabase Realtime</span>
+        <span>Supabase Edge Functions</span><span>WebRTC DataChannel</span><span>WebRTC Video</span><span>Metered TURN</span>
+      </div>
+      <p class="small-note">系統優先使用 WebRTC 直接連線；網路環境無法直連時，自動使用 TURN 中繼。照片保留在鏡頭端，不上傳至 P115 資料庫。</p>
     </section>
+
+    <div class="home-action">
+      <a id="startCameraLink" class="button button-primary home-start" href="camera.html">開始設定鏡頭端</a>
+      <p>已有另一支手機顯示 QR Code？請直接掃描 QR Code，不需從首頁進入。</p>
+    </div>
 
     <footer>
-      <p class="institution-line"><strong>慈濟大學</strong>｜<strong>經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室（SBI Lab）</a> · Web Version V0.07 · SBI-P-SDS v3.8</p>
-      <p>學生作品 · P115 RemoteShot</p>
+      <p class="institution-line"><strong>慈濟大學</strong>｜<strong>經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室（SBI Lab）</a> · Web Version V0.08 · SBI-P-SDS v3.8</p>
+      <p>學生作品 · P115 RemoteShot · <a href="privacy.html">使用分析與隱私說明</a></p>
     </footer>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="config.js?v=0.07"></script>
-  <script src="webrtc-utils.js?v=0.07"></script>
-  <script src="i18n.js?v=0.07"></script>
-  <script src="camera.js?v=0.07" defer></script>
+  <script src="i18n.js?v=0.08"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const link = document.querySelector("#startCameraLink");
+      if (link) {
+        const u = new URL("camera.html", location.href);
+        u.searchParams.set("lang", window.P115_I18N?.currentLang || "zh-TW");
+        link.href = u.href;
+      }
+    });
+  </script>
   <!-- SBI-P-SDS v3.8 · P101 Centralized Web Analytics -->
   <script defer
     src="https://tcubmdsbilab.github.io/P101/analytics/v0.1/analytics.js"
