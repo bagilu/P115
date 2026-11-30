@@ -79,17 +79,7 @@
     </footer>
   </main>
 
-  <script src="i18n.js?v=0.08"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const link = document.querySelector("#startCameraLink");
-      if (link) {
-        const u = new URL("camera.html", location.href);
-        u.searchParams.set("lang", window.P115_I18N?.currentLang || "zh-TW");
-        link.href = u.href;
-      }
-    });
-  </script>
+  <script src="i18n.js?v=0.08"></script>\n  <script src="home.js?v=0.08"></script>
   <!-- SBI-P-SDS v3.8 · P101 Centralized Web Analytics -->
   <script defer
     src="https://tcubmdsbilab.github.io/P101/analytics/v0.1/analytics.js"
