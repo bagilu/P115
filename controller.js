@@ -77,7 +77,7 @@ async function broadcast(event, payload) {
 async function connect() {
   controllerRoomCode.textContent = roomId || "無效";
   if (!roomId || !roomToken) {
-    setState("QR Code 缺少房間或配對資訊。", "無效連結", "badge-error");
+    setState("QR Code 缺少必要的配對資訊。", "無效連結", "badge-error");
     return;
   }
   if (!isConfigured()) {
@@ -94,8 +94,8 @@ async function connect() {
     .on("broadcast", { event: "room-closed" }, handleRoomClosed)
     .subscribe(async (status, error) => {
       if (status === "SUBSCRIBED") {
-        setState("正在驗證短效房間並取得控制權……", "加入中", "badge-waiting");
-        try { await callRoomApi("claim"); } catch(error) { setState(error.message==="occupied"?"此拍攝機已有其他控制手機連線。":`無法加入：${error.message}`,"無法加入","badge-error"); return; }
+        setState("正在驗證短效配對並取得遙控權限……", "加入中", "badge-waiting");
+        try { await callRoomApi("claim"); } catch(error) { setState(error.message==="occupied"?"此鏡頭端已有其他遙控端連線。":`無法加入：${error.message}`,"無法加入","badge-error"); return; }
         await broadcast("join-request", { token: roomToken, controllerId });
       } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) {
         setState(`Realtime 連線失敗${error?.message ? `：${error.message}` : ""}`, "錯誤", "badge-error");
@@ -104,12 +104,12 @@ async function connect() {
 }
 function handleJoinAccepted(message) {
   if (message.payload?.target !== controllerId) return;
-  setState("A 已接受配對，正在建立 WebRTC 連線。", "連線中", "badge-waiting");
+  setState("鏡頭端已接受配對，正在建立 WebRTC 連線。", "連線中", "badge-waiting");
   disconnectButton.disabled = false;
 }
 function handleJoinRejected(message) {
   if (message.payload?.target !== controllerId) return;
-  setState(message.payload.reason === "occupied" ? "此拍攝機已有其他控制手機連線。" : "配對遭拒。", "無法加入", "badge-error");
+  setState(message.payload.reason === "occupied" ? "此鏡頭端已有其他遙控端連線。" : "配對遭拒。", "無法加入", "badge-error");
 }
 async function handleOffer(message) {
   const payload = message.payload || {};
@@ -299,17 +299,17 @@ function sendCapture() {
   remoteShutterButton.disabled = true;
   const requestId = crypto.randomUUID?.() || randomHex(12);
   controlChannel.send(JSON.stringify({ type: "capture", requestId, requestedAt: Date.now() }));
-  setCaptureMessage("已送出快門指令，等待 A 拍攝……");
+  setCaptureMessage("已送出快門指令，等待鏡頭端拍攝……");
   setTimeout(() => {
     if (!capturePending) return;
     capturePending = false;
     remoteShutterButton.disabled = false;
-    setCaptureMessage("未收到拍攝結果，請確認 A 手機仍保持開啟。", "error");
+    setCaptureMessage("未收到拍攝結果，請確認鏡頭端仍保持開啟。", "error");
   }, 10000);
 }
 function handleRoomClosed() {
-  setState("A 已結束控制房間。", "房間關閉", "badge-error");
-  setCaptureMessage("拍攝房間已結束");
+  setState("鏡頭端已結束遠端控制。", "配對結束", "badge-error");
+  setCaptureMessage("遠端拍攝已結束");
   cleanupPeerConnection();
 }
 async function updateConnectionPath() {
