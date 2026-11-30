@@ -61,7 +61,8 @@ let previewPrimed = false;
 let intervalCaptureActive = false;
 let intervalCaptureTimer = null;
 let intervalUiTimer = null;
-let intervalCapturePlan = null;\nlet autoSetupRunning = false;
+let intervalCapturePlan = null;
+let autoSetupRunning = false;
 
 function isConfigured() {
   return cfg?.SUPABASE_URL && cfg?.SUPABASE_PUBLISHABLE_KEY &&
