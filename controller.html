@@ -4,26 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.084 遙控端</title>
-  <link rel="stylesheet" href="styles.css?v=0.084">
+  <title data-i18n="ui.165">P115 遠拍助手 RemoteShot — V0.09 遙控端</title>
+  <link rel="stylesheet" href="styles.css?v=0.09">
 </head>
 <body>
   <main class="app-shell controller-shell">
     <header class="app-header">
       <p class="eyebrow">P115</p>
-      <h1>遠拍助手 <span>RemoteShot</span></h1>
-      <p class="subtitle">遙控端</p>
-      <p class="version">V0.084｜中英日三語＋遠端拍攝</p>
-      <nav class="language-switcher" aria-label="Language / 語言 / 言語"><button type="button" data-p115-lang="zh-TW">中文</button><button type="button" data-p115-lang="en">English</button><button type="button" data-p115-lang="ja">日本語</button></nav>
+      <h1><span data-i18n="ui.001">遠拍助手 </span><span>RemoteShot</span></h1>
+      <p class="subtitle" data-i18n="ui.004">遙控端</p>
+      <p class="version" data-i18n="ui.163">V0.09｜中英日三語＋遠端拍攝</p>
+      <nav class="language-switcher" aria-label="Language / 語言 / 言語" data-i18n-aria="ui.168"><button type="button" data-p115-lang="zh-TW">中文</button><button type="button" data-p115-lang="en">English</button><button type="button" data-p115-lang="ja">日本語</button></nav>
     </header>
 
     <section class="controller-card" aria-labelledby="controller-title">
       <div class="section-heading">
         <div>
-          <h2 id="controller-title">遙控拍攝</h2>
-          <p id="controllerStatus" class="status" role="status" aria-live="polite">正在讀取配對資訊……</p>
+          <h2 id="controller-title" data-i18n="ui.046">遙控拍攝</h2>
+          <p id="controllerStatus" class="status" role="status" aria-live="polite" data-i18n="ui.047">正在讀取配對資訊……</p>
         </div>
-        <span id="controllerBadge" class="badge badge-idle">未連線</span>
+        <span id="controllerBadge" class="badge badge-idle" data-i18n="ui.017">未連線</span>
       </div>
 
       <div class="controller-main">
@@ -31,72 +31,72 @@
           <video id="remotePreviewVideo" class="hidden" autoplay playsinline muted></video>
           <div id="previewPlaceholder" class="camera-absent-panel">
             <span class="control-icon" aria-hidden="true">◎</span>
-            <p>預設不傳送鏡頭端畫面。需要確認構圖時，可查看 10 秒即時預覽。</p>
+            <p data-i18n="ui.048">預設不傳送鏡頭端畫面。需要確認構圖時，可查看 10 秒即時預覽。</p>
           </div>
           <div class="preview-actions">
-            <button id="previewButton" class="button button-secondary" type="button" disabled>查看 10 秒預覽</button>
-            <button id="extendPreviewButton" class="button button-secondary hidden" type="button" disabled>延長 10 秒</button>
+            <button id="previewButton" class="button button-secondary" type="button" disabled data-i18n="ui.049">查看 10 秒預覽</button>
+            <button id="extendPreviewButton" class="button button-secondary hidden" type="button" disabled data-i18n="ui.050">延長 10 秒</button>
             <strong id="previewCountdown" class="preview-countdown" aria-live="polite"></strong>
           </div>
         </div>
 
-        <button id="remoteShutterButton" class="remote-shutter" type="button" disabled aria-label="遠端拍照">
+        <button id="remoteShutterButton" class="remote-shutter" type="button" disabled aria-label="遠端拍照" data-i18n-aria="ui.085">
           <span></span>
         </button>
-        <p id="captureResult" class="capture-result">等待與鏡頭端建立連線</p>
+        <p id="captureResult" class="capture-result" data-i18n="ui.051">等待與鏡頭端建立連線</p>
 
         <section class="interval-card" aria-labelledby="interval-title">
           <div class="section-heading compact-heading">
             <div>
-              <h3 id="interval-title">間隔拍攝</h3>
-              <p class="status">按下開始後，第一張會在設定的 N 秒後拍攝。</p>
+              <h3 id="interval-title" data-i18n="ui.052">間隔拍攝</h3>
+              <p class="status" data-i18n="ui.053">按下開始後，第一張會在設定的 N 秒後拍攝。</p>
             </div>
           </div>
           <div class="interval-fields">
-            <label>每隔
-              <input id="intervalSeconds" type="number" min="5" max="3600" step="1" value="60" inputmode="numeric">
+            <label><span data-i18n="ui.054">每隔
+              </span><input id="intervalSeconds" type="number" min="5" max="3600" step="1" value="60" inputmode="numeric"><span data-i18n="ui.055">
               秒
-            </label>
-            <label>共拍
-              <input id="intervalCount" type="number" min="2" max="100" step="1" value="5" inputmode="numeric">
+            </span></label>
+            <label><span data-i18n="ui.056">共拍
+              </span><input id="intervalCount" type="number" min="2" max="100" step="1" value="5" inputmode="numeric"><span data-i18n="ui.057">
               張
-            </label>
+            </span></label>
           </div>
-          <div class="preset-row" aria-label="常用間隔">
-            <button class="chip interval-preset" type="button" data-seconds="10">10 秒</button>
-            <button class="chip interval-preset" type="button" data-seconds="30">30 秒</button>
-            <button class="chip interval-preset" type="button" data-seconds="60">60 秒</button>
-            <button class="chip interval-preset" type="button" data-seconds="300">5 分鐘</button>
+          <div class="preset-row" aria-label="常用間隔" data-i18n-aria="ui.058">
+            <button class="chip interval-preset" type="button" data-seconds="10" data-i18n="ui.059">10 秒</button>
+            <button class="chip interval-preset" type="button" data-seconds="30" data-i18n="ui.060">30 秒</button>
+            <button class="chip interval-preset" type="button" data-seconds="60" data-i18n="ui.061">60 秒</button>
+            <button class="chip interval-preset" type="button" data-seconds="300" data-i18n="ui.062">5 分鐘</button>
           </div>
-          <button id="startIntervalButton" class="button button-primary button-wide" type="button" disabled>開始間隔拍攝</button>
-          <button id="stopIntervalButton" class="button button-danger button-wide hidden" type="button" disabled>停止間隔拍攝</button>
+          <button id="startIntervalButton" class="button button-primary button-wide" type="button" disabled data-i18n="ui.063">開始間隔拍攝</button>
+          <button id="stopIntervalButton" class="button button-danger button-wide hidden" type="button" disabled data-i18n="ui.036">停止間隔拍攝</button>
           <div id="intervalProgressPanel" class="interval-progress hidden" aria-live="polite">
-            <strong id="intervalProgressText">0 / 0 張</strong>
-            <span id="intervalCountdownText">等待下一張……</span>
+            <strong id="intervalProgressText" data-i18n="ui.082">0 / 0 張</strong>
+            <span id="intervalCountdownText" data-i18n="ui.035">等待下一張……</span>
           </div>
         </section>
       </div>
 
       <div class="connection-details">
-        <div><span>配對</span><strong id="controllerRoomCode">—</strong></div>
-        <div><span>拍攝張數</span><strong id="remotePhotoCount">0</strong></div>
-        <div><span>連線路徑</span><strong id="controllerConnectionPath">建立中</strong></div>
+        <div><span data-i18n="ui.064">配對</span><strong id="controllerRoomCode">—</strong></div>
+        <div><span data-i18n="ui.065">拍攝張數</span><strong id="remotePhotoCount">0</strong></div>
+        <div><span data-i18n="ui.066">連線路徑</span><strong id="controllerConnectionPath" data-i18n="ui.067">建立中</strong></div>
       </div>
 
-      <button id="disconnectButton" class="button button-secondary button-wide" type="button" disabled>中斷連線</button>
+      <button id="disconnectButton" class="button button-secondary button-wide" type="button" disabled data-i18n="ui.068">中斷連線</button>
     </section>
 
-    <section class="technical-card"><h2>技術文件</h2><p>遙控拍攝與間隔拍攝控制透過 WebRTC DataChannel 傳送。間隔拍攝的計時器在鏡頭端執行；遙控端設定 N 秒與 M 張後，鏡頭端依排程拍攝並逐張回報。鏡頭端頁面應保持開啟；若手機瀏覽器進入深度休眠，作業系統可能延後 JavaScript 計時器。</p><p>一般模式自動選擇直接連線或 TURN 中繼；10 秒即時預覽仍為按需啟動。<a href="privacy.html">使用分析與隱私說明</a></p></section>
+    <section class="technical-card"><h2 data-i18n="ui.040">技術文件</h2><p data-i18n="ui.159">遙控拍攝與間隔拍攝控制透過 WebRTC DataChannel 傳送。間隔拍攝的計時器在鏡頭端執行；遙控端設定 N 秒與 M 張後，鏡頭端依排程拍攝並逐張回報。鏡頭端頁面應保持開啟；若手機瀏覽器進入深度休眠，作業系統可能延後 JavaScript 計時器。</p><p><span data-i18n="ui.077">一般模式自動選擇直接連線或 TURN 中繼；10 秒即時預覽仍為按需啟動。</span><a href="privacy.html" data-lang-link data-i18n="ui.042">使用分析與隱私說明</a></p></section>
     <footer>
-      <p class="institution-line"><strong>慈濟大學</strong>｜<strong>經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室（SBI Lab）</a> · Web Version V0.084 · SBI-P-SDS v3.8</p>
-      <p>學生作品 · P115 RemoteShot</p>
+      <p class="institution-line"><strong data-i18n="ui.070">慈濟大學</strong>｜<strong data-i18n="ui.071">經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/" data-i18n="ui.072">好玩實驗室（SBI Lab）</a> · Web Version V0.09 · SBI-P-SDS v3.8</p>
+      <p data-i18n="ui.041">學生作品 · P115 RemoteShot</p>
     </footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=0.084"></script>
-  <script src="webrtc-utils.js?v=0.084"></script>
-  <script src="i18n.js?v=0.084"></script>
-  <script src="controller.js?v=0.084" defer></script>
+  <script src="config.js?v=0.09"></script>
+  <script src="webrtc-utils.js?v=0.09"></script>
+  <script src="language.js?v=0.09"></script>
+  <script src="controller.js?v=0.09" defer></script>
 </body>
 </html>

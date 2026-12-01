@@ -4,117 +4,117 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
-  <title>P115 遠拍助手 RemoteShot — V0.084 鏡頭端</title>
-  <link rel="stylesheet" href="styles.css?v=0.084">
+  <title data-i18n="ui.164">P115 遠拍助手 RemoteShot — V0.09 鏡頭端</title>
+  <link rel="stylesheet" href="styles.css?v=0.09">
 </head>
 <body>
   <main class="app-shell">
     <header class="app-header">
       <p class="eyebrow">P115</p>
-      <h1>遠拍助手 <span>RemoteShot</span></h1>
-      <p class="subtitle">跨網路雙手機遠端拍攝系統</p>
-      <p class="version">V0.084｜鏡頭端</p>
-      <nav class="language-switcher" aria-label="Language / 語言 / 言語"><button type="button" data-p115-lang="zh-TW">中文</button><button type="button" data-p115-lang="en">English</button><button type="button" data-p115-lang="ja">日本語</button></nav>
+      <h1><span data-i18n="ui.001">遠拍助手 </span><span>RemoteShot</span></h1>
+      <p class="subtitle" data-i18n="ui.002">跨網路雙手機遠端拍攝系統</p>
+      <p class="version" data-i18n="ui.162">V0.09｜鏡頭端</p>
+      <nav class="language-switcher" aria-label="Language / 語言 / 言語" data-i18n-aria="ui.168"><button type="button" data-p115-lang="zh-TW">中文</button><button type="button" data-p115-lang="en">English</button><button type="button" data-p115-lang="ja">日本語</button></nav>
     </header>
 
     <section class="connection-card" aria-labelledby="connection-title">
       <div class="section-heading">
         <div>
-          <h2 id="connection-title">鏡頭端設定中</h2>
-          <p id="roomStatus" class="status" role="status" aria-live="polite">尚未建立配對</p>
+          <h2 id="connection-title" data-i18n="ui.006">鏡頭端設定中</h2>
+          <p id="roomStatus" class="status" role="status" aria-live="polite" data-i18n="ui.016">尚未建立配對</p>
         </div>
-        <span id="connectionBadge" class="badge badge-idle">未連線</span>
+        <span id="connectionBadge" class="badge badge-idle" data-i18n="ui.017">未連線</span>
       </div>
 
       <div id="roomIdlePanel">
-        <p class="explanation">正在啟動鏡頭端並建立配對，請允許瀏覽器使用相機。</p>
-        <label class="toggle-row hidden" id="forceTurnRow"><input id="forceTurnToggle" type="checkbox"><span>強制 TURN 測試（僅供驗證）</span></label>
-        <button id="createRoomButton" class="button button-primary button-wide hidden" type="button">重新嘗試</button>
+        <p class="explanation" data-i18n="ui.012">正在啟動鏡頭端並建立配對，請允許瀏覽器使用相機。</p>
+        <label class="toggle-row hidden" id="forceTurnRow"><input id="forceTurnToggle" type="checkbox"><span data-i18n="ui.018">強制 TURN 測試（僅供驗證）</span></label>
+        <button id="createRoomButton" class="button button-primary button-wide hidden" type="button" data-i18n="ui.013">重新嘗試</button>
       </div>
 
       <div id="roomActivePanel" class="hidden">
         <div class="qr-layout">
-          <div id="qrCode" class="qr-code" aria-label="掃描以設為遙控端"></div>
+          <div id="qrCode" class="qr-code" aria-label="掃描以設為遙控端" data-i18n-aria="ui.009"></div>
           <div class="room-details">
-            <p class="detail-label">配對代碼</p>
+            <p class="detail-label" data-i18n="ui.019">配對代碼</p>
             <p id="roomCode" class="room-code">—</p>
-            <p id="joinHint" class="small-note">等待遙控端掃描……</p><p class="small-note">QR Code 有效時間：<strong id="roomCountdown">05:00</strong></p>
-            <p class="connection-path">連線路徑：<strong id="connectionPath">尚未建立</strong></p>
-            <button id="copyLinkButton" class="button button-secondary" type="button">複製遙控端連結</button>
+            <p id="joinHint" class="small-note" data-i18n="ui.020">等待遙控端掃描……</p><p class="small-note"><span data-i18n="ui.022">QR Code 有效時間：</span><strong id="roomCountdown">05:00</strong></p>
+            <p class="connection-path"><span data-i18n="ui.023">連線路徑：</span><strong id="connectionPath" data-i18n="ui.024">尚未建立</strong></p>
+            <button id="copyLinkButton" class="button button-secondary" type="button" data-i18n="ui.025">複製遙控端連結</button>
           </div>
         </div>
-        <button id="closeRoomButton" class="button button-danger button-wide" type="button">結束遠端控制</button>
+        <button id="closeRoomButton" class="button button-danger button-wide" type="button" data-i18n="ui.026">結束遠端控制</button>
       </div>
     </section>
 
     <section class="camera-card" aria-labelledby="camera-title">
       <div class="section-heading">
         <div>
-          <h2 id="camera-title">拍攝畫面</h2>
-          <p id="statusText" class="status" role="status" aria-live="polite">尚未啟動相機</p>
+          <h2 id="camera-title" data-i18n="ui.027">拍攝畫面</h2>
+          <p id="statusText" class="status" role="status" aria-live="polite" data-i18n="ui.028">尚未啟動相機</p>
         </div>
-        <button id="switchCameraButton" class="button button-secondary" type="button" disabled>切換鏡頭</button>
+        <button id="switchCameraButton" class="button button-secondary" type="button" disabled data-i18n="ui.029">切換鏡頭</button>
       </div>
 
       <div class="viewfinder" id="viewfinder">
         <video id="cameraVideo" autoplay playsinline muted></video>
         <div id="cameraPlaceholder" class="camera-placeholder">
           <span class="camera-icon" aria-hidden="true">◎</span>
-          <p>正在啟動相機，請允許相機權限……</p>
+          <p data-i18n="ui.081">正在啟動相機，請允許相機權限……</p>
         </div>
         <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
       </div>
 
-      <label class="toggle-row"><input id="autoSaveToggle" type="checkbox" checked><span>拍攝後自動下載 JPG（儲存至瀏覽器下載位置）</span></label>
+      <label class="toggle-row"><input id="autoSaveToggle" type="checkbox" checked><span data-i18n="ui.031">拍攝後自動下載 JPG（儲存至瀏覽器下載位置）</span></label>
 
       <div class="controls camera-ready-controls">
-        <button id="startCameraButton" class="button button-primary hidden" type="button" aria-hidden="true" tabindex="-1">啟動相機</button>
-        <button id="captureButton" class="shutter-button" type="button" aria-label="拍照" disabled><span></span></button>
-        <button id="stopCameraButton" class="button button-secondary" type="button" disabled>關閉相機</button>
+        <button id="startCameraButton" class="button button-primary hidden" type="button" aria-hidden="true" tabindex="-1" data-i18n="ui.032">啟動相機</button>
+        <button id="captureButton" class="shutter-button" type="button" aria-label="拍照" data-i18n-aria="ui.084" disabled><span></span></button>
+        <button id="stopCameraButton" class="button button-secondary" type="button" disabled data-i18n="ui.033">關閉相機</button>
       </div>
 
       <div id="intervalStatusPanel" class="interval-status hidden" aria-live="polite">
-        <div><strong>間隔拍攝中</strong><span id="intervalCameraProgress">0 / 0 張</span></div>
-        <p id="intervalCameraCountdown">等待下一張……</p>
-        <button id="stopIntervalCameraButton" class="button button-danger button-wide" type="button">停止間隔拍攝</button>
+        <div><strong data-i18n="ui.034">間隔拍攝中</strong><span id="intervalCameraProgress" data-i18n="ui.082">0 / 0 張</span></div>
+        <p id="intervalCameraCountdown" data-i18n="ui.035">等待下一張……</p>
+        <button id="stopIntervalCameraButton" class="button button-danger button-wide" type="button" data-i18n="ui.036">停止間隔拍攝</button>
       </div>
     </section>
 
     <section id="photoSection" class="photo-card hidden" aria-labelledby="photo-title">
       <div class="section-heading">
         <div>
-          <h2 id="photo-title">最近拍攝</h2>
+          <h2 id="photo-title" data-i18n="ui.037">最近拍攝</h2>
           <p id="photoInfo" class="status"></p>
         </div>
       </div>
-      <img id="capturedPhoto" alt="最近拍攝的照片預覽">
+      <img id="capturedPhoto" alt="最近拍攝的照片預覽" data-i18n-alt="ui.086">
       <div class="photo-actions">
-        <a id="downloadLink" class="button button-primary" download>下載 JPG</a>
-        <button id="discardButton" class="button button-secondary" type="button">清除照片</button>
+        <a id="downloadLink" class="button button-primary" download data-i18n="ui.038">下載 JPG</a>
+        <button id="discardButton" class="button button-secondary" type="button" data-i18n="ui.039">清除照片</button>
       </div>
-      <p class="save-note">照片只保留在鏡頭端；勾選自動下載時，每次拍攝後會嘗試儲存至瀏覽器的下載位置。部分手機瀏覽器可能要求允許多檔下載。照片不會上傳至 Supabase。</p>
+      <p class="save-note" data-i18n="ui.083">照片只保留在鏡頭端；勾選自動下載時，每次拍攝後會嘗試儲存至瀏覽器的下載位置。部分手機瀏覽器可能要求允許多檔下載。照片不會上傳至 Supabase。</p>
     </section>
 
     <canvas id="captureCanvas" hidden></canvas>
     <section class="technical-card" aria-labelledby="technical-title">
-      <h2 id="technical-title">技術文件</h2>
-      <p>一般模式優先使用 WebRTC 直接連線；嚴格網路環境下自動改用 Metered TURN。即時預覽每次 10 秒，可延長 10 秒；間隔拍攝由鏡頭端本地計時，遙控端只送出一次設定，因此不依賴每張照片都重新傳送遠端指令。</p>
-      <p>配對由 Supabase Edge Functions 管理，QR Code 五分鐘內有效，同一配對僅允許一台遙控端；照片不會上傳至 Supabase 或 Metered。Metered Free 20GB credentials API 不帶 <code>region</code> 參數。</p>
-      <p>公共價值與數位治理：本版以 WCAG 2.2 AA 為改善目標；SDG、OER 與 SBI-SC 依 v3.8 採「有證據才標示」，本版不宣稱尚未完成驗收的識別。<a href="privacy.html">使用分析與隱私說明</a></p>
+      <h2 id="technical-title" data-i18n="ui.040">技術文件</h2>
+      <p data-i18n="ui.074">一般模式優先使用 WebRTC 直接連線；嚴格網路環境下自動改用 Metered TURN。即時預覽每次 10 秒，可延長 10 秒；間隔拍攝由鏡頭端本地計時，遙控端只送出一次設定，因此不依賴每張照片都重新傳送遠端指令。</p>
+      <p><span data-i18n="ui.160">配對由 Supabase Edge Functions 管理，QR Code 五分鐘內有效，同一配對僅允許一台遙控端；照片不會上傳至 Supabase 或 Metered。Metered Free 20GB credentials API 不帶 </span><code>region</code><span data-i18n="ui.161"> 參數。</span></p>
+      <p><span data-i18n="ui.073">公共價值與數位治理：本版以 WCAG 2.2 AA 為改善目標；SDG、OER 與 SBI-SC 依 v3.8 採「有證據才標示」，本版不宣稱尚未完成驗收的識別。</span><a href="privacy.html" data-lang-link data-i18n="ui.042">使用分析與隱私說明</a></p>
     </section>
 
     <footer>
-      <p class="institution-line"><strong>慈濟大學</strong>｜<strong>經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室（SBI Lab）</a> · Web Version V0.084 · SBI-P-SDS v3.8</p>
-      <p>學生作品 · P115 RemoteShot</p>
+      <p class="institution-line"><strong data-i18n="ui.070">慈濟大學</strong>｜<strong data-i18n="ui.071">經營管理學系</strong>｜<a href="https://tcubmdsbilab.github.io/P101/" data-i18n="ui.072">好玩實驗室（SBI Lab）</a> · Web Version V0.09 · SBI-P-SDS v3.8</p>
+      <p data-i18n="ui.041">學生作品 · P115 RemoteShot</p>
     </footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="config.js?v=0.084"></script>
-  <script src="webrtc-utils.js?v=0.084"></script>
-  <script src="i18n.js?v=0.084"></script>
-  <script src="camera.js?v=0.084" defer></script>
+  <script src="config.js?v=0.09"></script>
+  <script src="webrtc-utils.js?v=0.09"></script>
+  <script src="language.js?v=0.09"></script>
+  <script src="camera.js?v=0.09" defer></script>
   <!-- P101 analytics is loaded on index.html only -->
 </body>
 </html>
